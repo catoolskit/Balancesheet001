@@ -221,3 +221,106 @@ _PAGE_FOOTER = """<footer>
 <a href="https://wa.me/918427651580" target="_blank" class="wa-float" title="WhatsApp Support">""" + WA_SVG + """</a>
 <button id="pageScrollTop" onclick="window.scrollTo({top:0,behavior:'scroll'})" title="Back to top" aria-label="Scroll to top" style="position:fixed;bottom:82px;right:24px;width:40px;height:40px;background:var(--white);border:1.5px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--brand-d);box-shadow:var(--shadow-md);opacity:0;transform:translateY(10px);transition:opacity .26s,transform .26s;z-index:997;pointer-events:none">↑</button>
 <script>(function(){var b=document.getElementById('pageScrollTop');if(!b)return;window.addEventListener('scroll',function(){var s=window.scrollY>320;b.style.opacity=s?'1':'0';b.style.transform=s?'translateY(0)':' translateY(10px)';b.style.pointerEvents=s?'auto':'none';},{passive:true});})();</script>"""
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SHARED TOOL-PAGE LAYOUT (added 03-Dec-2026)
+#  Used by redesigned tool pages. Every class starts with "tk-" so it never
+#  clashes with the styles of pages that are not redesigned yet.
+#  Change the card strip colour for the whole site in --tk-strip below.
+# ══════════════════════════════════════════════════════════════════════════════
+
+TOOL_CSS = """
+:root{--tk-strip:var(--brand-d);--tk-max:1160px}
+.tk-menu{display:flex;gap:22px}
+@media(max-width:900px){.tk-menu{display:none}}
+.tk-signout{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:500}
+.tk-signout:hover{color:var(--red)}
+.tk-head{max-width:var(--tk-max);margin:0 auto;padding:22px 24px 14px}
+.tk-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  padding:3px 10px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
+.tk-badge.premium{background:var(--accent-vl);color:#92400E}
+.tk-badge.free{background:var(--brand-l);color:var(--brand-d)}
+.tk-title{font-family:var(--font-head);font-size:clamp(22px,2.6vw,28px);font-weight:800;
+  letter-spacing:-.4px;line-height:1.2;margin:8px 0 4px;color:var(--ink)}
+.tk-title em{font-style:normal;color:var(--accent)}
+.tk-sub{font-size:13.5px;color:var(--muted);line-height:1.6;max-width:760px}
+.tk-main{max-width:var(--tk-max);margin:0 auto;padding:6px 24px 32px;display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.tk-main{grid-template-columns:1fr}}
+.tk-side{display:flex;flex-direction:column;gap:20px}
+.tk-card{background:var(--white);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow);overflow:hidden}
+.tk-card::before{content:'';display:block;height:3px;background:var(--tk-strip)}
+.tk-card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;
+  align-items:center;justify-content:space-between;gap:10px}
+.tk-card-head h2{font-family:var(--font-head);font-size:14.5px;font-weight:700;color:var(--ink)}
+.tk-card-head p{font-size:12px;color:var(--muted);margin-top:1px}
+.tk-card-body{padding:16px 18px}
+.tk-steps{list-style:none;counter-reset:tks}
+.tk-steps li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.tk-steps li:last-child{border:none}
+.tk-steps li::before{counter-increment:tks;content:counter(tks);min-width:22px;height:22px;
+  background:var(--brand-l);color:var(--brand-d);border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.tk-steps strong{display:block;font-weight:600;color:var(--ink);margin-bottom:1px}
+.tk-steps span{color:var(--muted);font-size:11.5px;line-height:1.5}
+.tk-checks{list-style:none}
+.tk-checks li{display:flex;gap:8px;padding:6px 0;font-size:12px;color:var(--ink2)}
+.tk-checks li::before{content:"✓";color:var(--green);font-weight:700}
+.tk-section{max-width:var(--tk-max);margin:0 auto;padding:0 24px 36px}
+.tk-section-title{font-family:var(--font-head);font-size:16px;font-weight:800;
+  color:var(--ink);margin-bottom:12px}
+.tk-faq{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+@media(max-width:900px){.tk-faq{grid-template-columns:1fr}}
+.tk-faq details{background:var(--white);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.tk-faq summary{padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;list-style:none;
+  display:flex;justify-content:space-between;gap:10px}
+.tk-faq summary::-webkit-details-marker{display:none}
+.tk-faq summary::after{content:"+";color:var(--muted)}
+.tk-faq details[open] summary::after{content:"−"}
+.tk-faq details p{padding:0 16px 12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.tk-faq a{color:var(--brand-d);font-weight:600}
+"""
+
+TOOL_NAV = """<nav>
+  <a href="/" class="logo">CA<span class="logo-dot"></span><span>Toolkit</span></a>
+  <div class="tk-menu">
+    <a href="/" class="nav-link">Tools</a>
+    <a href="/how-to-use" class="nav-link">How to Use</a>
+    <a href="/pricing" class="nav-link">Pricing</a>
+    <a href="/ca-tools-hub" class="nav-link">CA Tools Hub</a>
+  </div>
+  <div class="nav-right">
+    {% if username %}
+    <div class="nav-user">
+      <span class="nav-avatar">{{ username[0].upper() }}</span>
+      <strong>{{ username }}</strong>
+      {% if plan_label %}<span class="badge b-{{ plan }}">{{ plan_label }}</span>{% endif %}
+      {% if is_admin %}<span class="badge" style="background:#EDE9FE;color:#5B21B6">Admin</span>{% endif %}
+    </div>
+    <div class="nav-sep"></div>
+    {% if is_admin %}<a href="/admin" class="nav-btn ghost">⚙ Admin</a>{% endif %}
+    <a href="/" class="nav-btn dash">← Dashboard</a>
+    <a href="/logout" class="tk-signout">Sign out</a>
+    {% else %}
+    <a href="/" class="nav-btn dash">← Dashboard</a>
+    <a href="/login" class="nav-btn">Sign In →</a>
+    {% endif %}
+  </div>
+</nav>"""
+
+TOOL_FOOTER = """<footer>
+  <div class="ft-bottom">
+    <span class="ft-bottom-left">©2026 CA Toolkit ·
+      <a href="/privacy" style="color:#6B7280;text-decoration:none">Privacy</a> ·
+      <a href="/story" style="color:#6B7280;text-decoration:none">Our Story</a> ·
+      <a href="/how-to-use" style="color:#6B7280;text-decoration:none">How to Use</a> ·
+      <a href="/pricing" style="color:#6B7280;text-decoration:none">Pricing</a> ·
+      <span style="color:#EF4444">No refund after first upload is used</span></span>
+    <span class="ft-bottom-right">Built for Indian CAs · Ludhiana, Punjab ·
+      <a href="https://wa.me/918427651580" target="_blank" style="color:#6EE7B7;text-decoration:none">WhatsApp +91 84276 51580</a></span>
+  </div>
+</footer>
+<a href="https://wa.me/918427651580" target="_blank" class="wa-float" title="WhatsApp Support">""" + WA_SVG + """</a>"""
