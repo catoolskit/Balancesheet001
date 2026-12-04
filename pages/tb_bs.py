@@ -40,7 +40,7 @@ select:focus,input:focus{outline:none;border-color:var(--brand)}
 .steps{display:flex;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
 .step-item{flex:1;padding:10px 8px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);background:#F9FAFB;border-right:1px solid var(--border);transition:all .2s}
 .step-item:last-child{border-right:none}
-.step-item.active{background:var(--brand);color:#fff}
+.step-item.active{background:var(--brand-d);color:#fff}
 .step-item.done{background:#ECFDF5;color:#065F46}
 .step-num{display:block;font-size:15px;margin-bottom:2px}
 
