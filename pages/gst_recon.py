@@ -1,5 +1,5 @@
-# Split out of app.py on 03-Dec-2026. Code moved unchanged.
-from pages.common import BASE_CSS
+# Split out of app.py on 03-Dec-2026. Redesigned 03-Dec-2026 (shared tool layout).
+from pages.common import BASE_CSS, TOOL_CSS, TOOL_NAV, TOOL_FOOTER
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -14,7 +14,7 @@ GST_RECON_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>GST Reconciliation – CA Toolkit</title>
 
 <style>
-""" + BASE_CSS + """
+""" + BASE_CSS + TOOL_CSS + r"""
 .nav-links{display:flex;gap:20px;list-style:none}
 .nav-links a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:500;transition:color .2s}
 .nav-links a:hover{color:var(--brand)}
@@ -36,7 +36,7 @@ h1 em{font-style:normal;color:var(--accent)}
 label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
 .hint{font-size:11px;color:var(--muted);margin-top:4px}
 .dropzone{border:2px dashed var(--border);border-radius:10px;padding:24px 14px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--bg)}
-.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:#EFF6FF}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-l)}
 .dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;pointer-events:none}
 .dz-icon{font-size:26px;margin-bottom:6px}
 .dz-text{font-size:12px;color:var(--muted)}
@@ -46,8 +46,9 @@ label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;lett
 input[type=text]{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none;transition:border .2s;box-sizing:border-box}
 input[type=text]:focus{border-color:var(--brand)}
 .btn{width:100%;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;font-family:inherit}
-.btn:hover{background:#1E40AF}
-.btn:disabled{background:#93C5FD;cursor:not-allowed}
+.btn{background:var(--brand-d)}
+.btn:hover{background:var(--brand-dk)}
+.btn:disabled{background:var(--border2);cursor:not-allowed}
 .spinner{display:none;width:16px;height:16px;border:2.5px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{padding:14px 16px;border-radius:10px;font-size:13px;margin-top:16px;display:none;line-height:1.6}
@@ -87,27 +88,20 @@ function gstDragLeave(e,dzId){
 }
 </script>
 </head><body>
-<nav>
-  <a href="/" class="logo">CA<span class="logo-dot"></span><span>Toolkit</span></a>
-  <div class="nav-right">
-    {% if username %}<div class="nav-user"><span class="nav-avatar">{{ username[0].upper() }}</span><strong>{{ username }}</strong></div><div class="nav-sep"></div>{% if is_admin %}<a href="/admin" class="nav-btn ghost">⚙ Admin</a>{% endif %}{% endif %}
-    <a href="/" class="nav-btn dash">⬅ Dashboard</a>
-    {% if username %}<a href="/logout" class="nav-link">Sign out</a>{% else %}<a href="/login" class="nav-btn">Sign In →</a>{% endif %}
-  </div>
-</nav>
+""" + TOOL_NAV + r"""
 
-<div class="hero">
-  <div class="hero-badge">📊 GST Reconciliation</div>
-  <h1>Sales <em>Books vs GSTR 3B</em> <span style="font-size:11px;background:#16a34a;color:#fff;padding:2px 8px;border-radius:99px;vertical-align:middle;font-weight:600">v3.0</span></h1>
-  <p>Upload your month-wise sales summary and GSTR 3B PDFs to get an instant reconciliation report showing differences by state and month.</p>
-</div>
-<div class="main">
-  <div class="card">
-    <div class="card-head">
-      <div class="icon" style="background:#FEF3C7">📄</div>
-      <div><h2>Upload Files</h2><p style="font-size:12px;color:var(--muted)">Sales summary (.xlsx) + GSTR 3B PDFs (.zip)</p></div>
+<header class="tk-head">
+  <span class="tk-badge premium">★ Premium</span>
+  <h1 class="tk-title">Sales Books vs <em>GSTR-3B</em></h1>
+  <p class="tk-sub">Enter or upload your month-wise sales and upload the GSTR-3B PDFs — get a month-wise, state-wise difference report.</p>
+</header>
+
+<main class="tk-main">
+  <section class="tk-card">
+    <div class="tk-card-head">
+      <div><h2>Upload files</h2><p>Sales figures + GSTR-3B PDFs (.zip)</p></div>
     </div>
-    <div class="card-body">
+    <div class="tk-card-body">
 
       <div class="info-box">
         <strong>✏️ Sales Entry:</strong> Select financial year and type your monthly sales figures directly — no Excel needed.<br>
@@ -213,80 +207,37 @@ function gstDragLeave(e,dzId){
       <div class="status" id="status"></div>
       <a class="dl-link" id="dl-link" href="#">⬇ Download</a>
     </div>
-  </div>
-</div>
+  </section>
 
-<section style="background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px 24px">
-  <h2 style="text-align:center;font-size:24px;font-weight:800;margin-bottom:6px">Simple Pricing</h2>
-  <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:32px">Upload-based · 3-month validity · Shared across all premium tools</p>
-  <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:14px">
-    <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 16px">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Free</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹0</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">2 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">Try it out</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ BS + GST Recon</li></ul>
-      <a href="#" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);text-decoration:none;border:1px solid var(--border)">Get Started</a>
-    </div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 16px">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Starter</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹60</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">10 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">3 month validity</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ BS + GST Recon</li></ul>
-      <a href="#gst-contact" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);text-decoration:none;border:1px solid var(--border)">Contact to Buy</a>
-    </div>
-    <div style="border:1.5px solid var(--brand);border-radius:var(--radius);padding:20px 16px;position:relative">
-      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap">Most Popular</div>
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Standard</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹130</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">25 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">3 month validity</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ Priority support</li></ul>
-      <a href="#gst-contact" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none">Contact to Buy</a>
-    </div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 16px">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Professional</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹270</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">60 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">3 month validity</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ Priority support</li></ul>
-      <a href="#gst-contact" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);text-decoration:none;border:1px solid var(--border)">Contact to Buy</a>
-    </div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 16px">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Firm</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹600</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">150 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">3 month validity</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ WhatsApp support</li></ul>
-      <a href="#gst-contact" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);text-decoration:none;border:1px solid var(--border)">Contact to Buy</a>
-    </div>
-    <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 16px">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">CA Firm</div>
-      <div style="font-size:24px;font-weight:800;margin-bottom:2px">₹1,000</div>
-      <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:2px">500 uploads</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:14px">3 month validity</div>
-      <ul style="list-style:none;margin-bottom:16px;font-size:11px"><li style="padding:3px 0">✓ All premium tools</li><li style="padding:3px 0">✓ Best for CA firms</li></ul>
-      <a href="#gst-contact" style="display:block;text-align:center;padding:8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);text-decoration:none;border:1px solid var(--border)">Contact to Buy</a>
-    </div>
-  </div>
-  <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:16px">⚠ No refund after first upload is used · Unused uploads stack when you recharge</p>
-</section>
+  <aside class="tk-side">
+    <section class="tk-card">
+      <div class="tk-card-head"><div><h2>How it works</h2><p>4 steps</p></div></div>
+      <div class="tk-card-body">
+        <ol class="tk-steps">
+          <li><div><strong>Enter sales month-wise</strong><span>Type the figures, or upload your sales summary Excel</span></div></li>
+          <li><div><strong>Upload the GSTR-3B ZIP</strong><span>PDFs downloaded from the GST portal, zipped together</span></div></li>
+          <li><div><strong>Click Process</strong><span>Table 3.1 (A+B+C+E) is read from every PDF</span></div></li>
+          <li><div><strong>Download the report</strong><span>Month-wise and state-wise differences highlighted</span></div></li>
+        </ol>
+      </div>
+    </section>
+    <section class="tk-card">
+      <div class="tk-card-head"><div><h2>ZIP structures supported</h2><p>Use whatever you have</p></div></div>
+      <div class="tk-card-body">
+        <ul class="tk-checks">
+          <li>State-code folders — 03/, 04/, 29/</li>
+          <li>State-name folders — Punjab/, Haryana/</li>
+          <li>Flat ZIP — all PDFs at the root</li>
+        </ul>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">Excel templates:
+          <a href="/gst-template/consolidated" style="color:var(--brand-d);font-weight:600">Consolidated</a> ·
+          <a href="/gst-template/branchwise" style="color:var(--brand-d);font-weight:600">Branch-wise</a></p>
+      </div>
+    </section>
+  </aside>
+</main>
 
-<section style="max-width:700px;margin:0 auto;padding:48px 24px" id="gst-contact">
-  <h2 style="text-align:center;font-size:20px;font-weight:800;margin-bottom:16px">Purchase a Plan</h2>
-  <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:24px">Pay via UPI and send your payment screenshot to our email. Account upgraded within a few hours.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:400px;margin:0 auto">
-    <div style="text-align:center">
-      <strong style="font-size:11px;color:var(--muted);text-transform:uppercase">Email</strong><br>
-      <a href="mailto:{{ contact_email }}" style="font-size:13px;color:var(--brand)">{{ contact_email }}</a>
-    </div>
-    <div style="text-align:center">
-      <strong style="font-size:11px;color:var(--muted);text-transform:uppercase">UPI Payment</strong><br>
-      <span style="font-size:13px;font-weight:600">{{ contact_upi }}</span>
-    </div>
-  </div>
-</section>
+""" + TOOL_FOOTER + r"""
 
 <div id="toast" style="position:fixed;bottom:24px;right:24px;background:#065F46;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999"></div>
 
@@ -575,7 +526,6 @@ async function doProcess(){
   }
 }
 </script>
-<a href="https://wa.me/918427651580" target="_blank" class="wa-float" title="WhatsApp Support"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <button class="help-btn" onclick="openHelp()" title="How to use this tool">?</button>
 <div class="help-overlay" id="helpOverlay">
