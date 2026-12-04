@@ -56,7 +56,7 @@ input[type=text]:focus{border-color:var(--brand)}
 .status.error{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
 .dl-link{display:none;margin-top:14px;padding:12px 18px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;color:#065F46;font-weight:700;font-size:13px;text-decoration:none;text-align:center}
 .dl-link:hover{background:#D1FAE5}
-.info-box{background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:14px 16px;font-size:12px;color:#92400E;line-height:1.7;margin-bottom:16px}
+.info-box{background:var(--brand-l);border:1px solid var(--brand-m);border-radius:10px;padding:14px 16px;font-size:12px;color:var(--brand-dk);line-height:1.7;margin-bottom:16px}
 .log-list{margin:10px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.8}
 .log-list li{padding:2px 0}
 .mapping-row{display:grid;grid-template-columns:80px 1fr 30px;gap:8px;align-items:center;margin-bottom:8px}
