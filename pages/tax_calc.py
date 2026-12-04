@@ -742,6 +742,65 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.08)}
       </div>
     </div>
 
+    <!-- ──── RETURN FILING / INTEREST / ITR-U (completed years) ──── -->
+    <div class="card" id="filingInputCard" style="display:none">
+      <div class="card-head">
+        <div class="icon">⏰</div>
+        <div><h2>Return Filing, Interest &amp; ITR-U</h2><p>Late fee u/s 234F, interest u/s 234A / 234B / 234C, updated return</p></div>
+      </div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field">
+            <label>Return Category</label>
+            <select id="rfCategory" onchange="document.getElementById('rfCustomWrap').style.display=this.value==='custom'?'block':'none'">
+              <option value="itr12">ITR-1 / ITR-2 (no business income)</option>
+              <option value="bus">ITR-3 / ITR-4 — business, no audit</option>
+              <option value="audit">Audit case / Company</option>
+              <option value="custom">Other — enter due date</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Return Status</label>
+            <select id="rfMode" onchange="document.getElementById('rfEarlierWrap').style.display=this.value==='update'?'block':'none'">
+              <option value="none">Not filed yet / filing now</option>
+              <option value="update">Filed — adding income (ITR-U)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="rfCustomWrap" style="display:none">
+          <label>Due Date u/s 139(1)</label>
+          <input type="date" id="rfCustomDue" style="width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13px"/>
+        </div>
+        <div class="field" id="rfEarlierWrap" style="display:none">
+          <label>Tax + interest paid with earlier return (₹)</label>
+          <input type="number" id="rfEarlier" placeholder="0" min="0"/>
+          <p class="hint">Self-assessment tax paid with the original return (excl. TDS / advance tax)</p>
+        </div>
+        <div class="field">
+          <label>Date of Filing (actual or planned)</label>
+          <input type="date" id="rfDate" style="width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13px"/>
+          <p class="hint">Defaults to today</p>
+        </div>
+        <div class="section-title">💳 Advance tax paid — instalment-wise</div>
+        <div class="row2">
+          <div class="field"><label>Up to 15 June</label><input type="number" id="rfAt1" placeholder="0" min="0"/></div>
+          <div class="field"><label>16 June – 15 Sept</label><input type="number" id="rfAt2" placeholder="0" min="0"/></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>16 Sept – 15 Dec</label><input type="number" id="rfAt3" placeholder="0" min="0"/></div>
+          <div class="field"><label>16 Dec – 31 March</label><input type="number" id="rfAt4" placeholder="0" min="0"/></div>
+        </div>
+        <p class="hint" style="margin:-4px 0 12px">Leave blank to treat "Advance Tax Paid" (below) as paid in the last instalment.</p>
+        <div class="row2">
+          <div class="field"><label>Self-assessment tax paid (₹)</label><input type="number" id="rfSat" placeholder="0" min="0"/></div>
+          <div class="field"><label>Date paid</label><input type="date" id="rfSatDate" style="width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13px"/></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink);cursor:pointer;margin-top:4px">
+          <input type="checkbox" id="rfPresumptive" style="width:16px;height:16px;accent-color:var(--brand-d)"/> Presumptive income (Sec 44AD / 44ADA) — single instalment by 15 March
+        </label>
+      </div>
+    </div>
+    
     <button class="btn-calc" id="calcBtn" onclick="calculateTax(event)">
       <span class="btn-text">🧮 Calculate Tax</span>
       <div class="btn-spinner"></div>
@@ -821,7 +880,8 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.08)}
         <div class="card-body" id="slabBody"></div>
       </div>
 
-      <div class="disclaimer" id="disclaimerBox">
+      <div id="zeroTaxCard" style="display:none;margin-top:16px"></div>
+      <div id="filingCard" style="display:none;margin-top:16px"></div>
         <strong>⚠ Disclaimer:</strong> This calculator is for estimation purposes only. Actual tax liability may differ
         based on specific exemptions, deductions, and interpretations. Always consult a qualified Chartered Accountant
         for final tax computation. Surcharge marginal relief is indicative. Rebate u/s 87A is only for resident
@@ -1204,7 +1264,7 @@ function setYear(yr) {
     (c.ltcg112aRate * 100) + '% above ₹' + (c.ltcg112aExempt / 100000).toFixed(2).replace('.00','') + ' lakh exemption';
   document.getElementById('ltcgOtherHint').textContent = c.ltcgOtherLabel;
 
-  document.getElementById('futureYearNote').style.display = c.showNote ? 'block' : 'none';
+  document.getElementById('filingInputCard').style.display = (yr === '2026-27') ? 'none' : 'block';
 
   if (!isTrans) {
     ['stcg111aPreJuly','ltcg112aPreJuly','ltcgOtherPreJuly'].forEach(id => {
@@ -1519,7 +1579,7 @@ function computeForRegime(isNew) {
   if (isInd) {
     grossSalary  = v('grossSalary');
     exemptAllow  = isNew ? 0 : v('exemptAllow');
-    stdDed       = v('stdDeduction');
+    stdDed       = isNew ? v('stdDeduction') : Math.min(v('stdDeduction'), 50000);
     salaryIncome = Math.max(0, grossSalary - exemptAllow - stdDed);
     houseRaw     = v('houseIncome');
     loanInt      = v('homeLoanInterest');
@@ -2066,12 +2126,208 @@ function calculateTax() {
   }
 
   document.getElementById('futureDisclaimer').style.display = c.isFuture ? 'block' : 'none';
-
+  renderZeroTax();
+  renderFilingCard();
+  
   panel.classList.add('show');
   preInfo.style.display = 'none';
   document.getElementById('slabCard').style.display = 'block';
   document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('Tax calculated for ' + c.label + '!');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ZERO-TAX INCOME + RETURN FILING / INTEREST / ITR-U  (added 04-Dec-2026)
+   ═══════════════════════════════════════════════════════════════════ */
+
+function renderZeroTax() {
+  const box = document.getElementById('zeroTaxCard');
+  if (!box) return;
+  const c = cfg(); const ac = getAssesseeCfg();
+  const t = document.getElementById('assesseeType').value;
+  const rs = document.getElementById('residentialStatus');
+  const isResident = !(ac.isNRI || (rs && rs.value === 'nri'));
+  const isIndPerson = t.indexOf('individual') === 0;
+  let h = '';
+  if (ac.group !== 'individual') {
+    h = `<p style="font-size:12.5px;line-height:1.7;color:var(--ink)">${ac.label}: there is <strong>no basic exemption limit</strong> — ${ac.group==='coop'?'tax starts at 10% from the first rupee':'tax applies from the first rupee'}. A return must be filed every year, even with nil income or a loss.</p>`;
+  } else {
+    const rebateOK = isResident && isIndPerson;
+    const oldBasic = (isIndPerson && isResident) ? (ac.age==='supersenior'?500000:ac.age==='senior'?300000:250000) : 250000;
+    const newBasic = c.newSlabs[0].upto;
+    const newZero = rebateOK ? c.rebateNew.limit : newBasic;
+    const oldZero = rebateOK ? Math.max(c.rebateOld.limit, oldBasic) : oldBasic;
+    const d2 = v('ded80ccd2');
+    const dedOld = Math.min(v('ded80c'),150000) + Math.min(v('ded80ccd1b'),50000) + d2 + v('ded80d') + v('ded80e') + v('ded80g') + v('ded80tta') + v('dedOther');
+    const r1 = (l,a,b) => `<tr><td>${l}</td><td class="amt">${a}</td><td class="amt">${b}</td></tr>`;
+    h += `<table class="slab-table"><thead><tr><th></th><th style="text-align:right">New regime</th><th style="text-align:right">Old regime</th></tr></thead><tbody>`;
+    h += r1('<strong>Zero tax</strong> — total income up to', fmt(newZero), fmt(oldZero));
+    if (isIndPerson) h += r1('Salaried — gross salary up to', fmt(newZero + c.stdDeduction + d2), fmt(oldZero + 50000 + dedOld + v('exemptAllow')));
+    h += r1('Other income (no salary) — up to', fmt(newZero), fmt(oldZero + dedOld - d2));
+    h += r1('<strong>No return needed / no late fee</strong> — income up to', fmt(newBasic), fmt(oldBasic));
+    h += `</tbody></table>`;
+    const notes = [];
+    if (rebateOK) {
+      notes.push(`Rebate u/s 87A makes tax nil up to ${fmt(c.rebateNew.limit)} (new) / ₹5,00,000 (old)${c.rebateNew.limit>=1200000?', with marginal relief just above ₹12 lakh':''}. It does <strong>not</strong> cover tax on special-rate income (STCG 111A, LTCG 112A above the exemption, winnings).`);
+      notes.push(`Between ${fmt(newBasic)} and ${fmt(newZero)} the tax is nil, but the return <strong>must still be filed</strong> — filing late costs ₹1,000 (income up to ₹5 lakh) or ₹5,000.`);
+    } else {
+      notes.push(`${isResident ? ac.label : 'A non-resident'} does not get the 87A rebate, so tax is nil only up to the basic exemption.`);
+    }
+    notes.push('Old-regime figures include the deductions entered above. A return is also compulsory in some other cases (foreign assets, large deposits or expenses, etc.).');
+    h += `<div style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.7">${notes.map(n=>'• '+n).join('<br>')}</div>`;
+  }
+  box.innerHTML = `<div class="card"><div class="card-head"><div class="icon">🎯</div><div><h2>Maximum income for zero tax</h2><p>${ac.label} · ${c.label}</p></div></div><div class="card-body">${h}</div></div>`;
+  box.style.display = 'block';
+}
+
+// ── Due dates u/s 139(1) as extended by CBDT, and belated-return deadlines ──
+const RF_DUE = {
+  '2023-24': { itr12:[2024,7,31], bus:[2024,7,31], audit:[2024,11,15], belated:[2025,1,15] },
+  '2024-25': { itr12:[2025,9,16], bus:[2025,9,16], audit:[2025,12,10], belated:[2025,12,31] },
+  '2025-26': { itr12:[2026,7,31], bus:[2026,8,31], audit:[2026,11,21], belated:[2026,12,31] },
+};
+function rfParse(s){ if(!s) return null; const p=String(s).split('-'); if(p.length!==3) return null; return new Date(+p[0], +p[1]-1, +p[2]); }
+function rfAddMonths(d,n){ const r=new Date(d.getFullYear(), d.getMonth()+n, d.getDate()); if(r.getDate()!==d.getDate()) r.setDate(0); return r; }
+function rfMonths(start,end){ if(end < start) return 0; let k=0; while(rfAddMonths(start,k) <= end && k < 600) k++; return k; }  // month or part = full month
+function rfDayAfter(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+1); }
+function rfFloor100(n){ return Math.max(0, Math.floor(n/100)*100); }
+function rfDate(d){ return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+
+(function(){ const el=document.getElementById('rfDate'); if(el && !el.value){ const d=new Date(); el.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } })();
+
+function renderFilingCard() {
+  const card = document.getElementById('filingCard');
+  if (!card) return;
+  if (!RF_DUE[currentYear]) { card.style.display = 'none'; return; }
+  const c = cfg(); const ac = getAssesseeCfg();
+  const t = document.getElementById('assesseeType').value;
+  const fy = parseInt(currentYear.split('-')[0], 10);
+  const ayLbl = 'AY ' + (fy+1) + '-' + String(fy+2).slice(-2);
+  const D = RF_DUE[currentYear];
+  const cat = document.getElementById('rfCategory').value;
+  const mode = document.getElementById('rfMode').value;
+  const presumptive = document.getElementById('rfPresumptive').checked;
+  const due = cat === 'custom' ? rfParse(document.getElementById('rfCustomDue').value) : new Date(D[cat][0], D[cat][1]-1, D[cat][2]);
+  const fileD = rfParse(document.getElementById('rfDate').value) || new Date();
+  const wrap = inner => `<div class="card"><div class="card-head"><div class="icon">⏰</div><div><h2>Late filing, interest &amp; ITR-U</h2><p>${ayLbl} · Income-tax Act 1961</p></div></div><div class="card-body">${inner}</div></div>`;
+  if (!due) { card.innerHTML = wrap('<p style="font-size:12px">Enter the due date for "Other" category.</p>'); card.style.display='block'; return; }
+  const belatedEnd = new Date(D.belated[0], D.belated[1]-1, D.belated[2]);
+  const isLate = fileD > due;
+
+  // Regime: belated / updated return by a non-filer → new regime only
+  const isIndGroup = ac.group === 'individual';
+  const rN = computeForRegime(true);
+  const rO = isIndGroup ? computeForRegime(false) : null;
+  let r = rN, regimeNote = '';
+  if (isIndGroup) {
+    const sel = currentRegime === 'old' ? rO : currentRegime === 'new' ? rN : (rO.totalTax < rN.totalTax ? rO : rN);
+    if (mode === 'update' || !isLate) r = sel;
+    else if (sel === rO) regimeNote = 'The old regime can be chosen only in a return filed by the due date u/s 139(1). A belated or updated return is taxed under the new regime, so the new regime is used here.';
+  }
+
+  const tdsTcs = r.tdsPaid + r.tcsPaid;
+  const NT = Math.max(0, Math.round(r.totalTax - tdsTcs));
+  let a = ['rfAt1','rfAt2','rfAt3','rfAt4'].map(id => v(id));
+  let atNote = '';
+  if (a.every(x => x === 0) && r.advTax > 0) { a = [0,0,0,r.advTax]; atNote = '"Advance Tax Paid" is treated as paid in the last instalment — enter the instalment-wise split above for an exact 234C.'; }
+  const c1 = a[0], c2 = c1+a[1], c3 = c2+a[2], adv = c3+a[3];
+  const sat = mode === 'update' ? 0 : v('rfSat');
+  const satD = rfParse(document.getElementById('rfSatDate').value) || fileD;
+  const earlier = mode === 'update' ? v('rfEarlier') : 0;
+
+  // Liability to pay advance tax
+  const srExempt = t.indexOf('individual') === 0 && r.isResident && (ac.age==='senior' || ac.age==='supersenior') && !(r.businessIncome > 0);
+  const liableAdv = NT >= 10000 && !srExempt;
+
+  // 234C
+  let i234C = 0; const cTxt = [];
+  if (liableAdv) {
+    const inst = presumptive ? [[1.00,1.00,adv,1,'15 Mar']]
+      : [[0.15,0.12,c1,3,'15 Jun'],[0.45,0.36,c2,3,'15 Sep'],[0.75,0.75,c3,3,'15 Dec'],[1.00,1.00,adv,1,'15 Mar']];
+    inst.forEach(([req,tol,paid,m,lbl]) => {
+      if (paid < NT*tol) { const sh = NT*req - paid; if (sh > 0) { i234C += rfFloor100(sh)*0.01*m; cTxt.push(`${lbl}: ${fmt(rfFloor100(sh))}×1%×${m}`); } }
+    });
+  }
+  // 234B
+  let i234B = 0, bTxt = '';
+  const ayStart = new Date(fy+1, 3, 1);
+  if (liableAdv && adv < 0.9*NT) {
+    const sh = NT - adv;
+    const satEarly = sat > 0 && satD < fileD;
+    const m1 = rfMonths(ayStart, satEarly ? satD : fileD);
+    i234B = rfFloor100(sh)*0.01*m1; bTxt = `${fmt(rfFloor100(sh))}×1%×${m1}`;
+    if (satEarly && sat < sh) {
+      const rem = sh - sat; const mAll = rfMonths(ayStart, fileD);
+      i234B += rfFloor100(rem)*0.01*Math.max(0, mAll-m1); bTxt += ` + ${fmt(rfFloor100(rem))}×1%×${Math.max(0,mAll-m1)}`;
+    }
+  }
+  // 234A
+  let i234A = 0, aTxt = '';
+  if (isLate) {
+    const base = NT - adv - ((sat > 0 && satD <= due) ? sat : 0);
+    if (base > 0) { const m = rfMonths(rfDayAfter(due), fileD); i234A = rfFloor100(base)*0.01*m; aTxt = `${fmt(rfFloor100(base))}×1%×${m}`; }
+  }
+  const interest = Math.round(i234A + i234B + i234C);
+
+  // 234F
+  const basic = isIndGroup ? (r === rO ? ((t.indexOf('individual')===0 && r.isResident) ? (ac.age==='supersenior'?500000:ac.age==='senior'?300000:250000) : 250000) : c.newSlabs[0].upto) : 0;
+  const fee = (isLate && mode === 'none' && r.totalIncome > basic) ? (r.totalIncome <= 500000 ? 1000 : 5000) : 0;
+
+  // Route + ITR-U
+  let route = mode === 'update' ? 'updated' : (!isLate ? 'ontime' : (fileD <= belatedEnd ? 'belated' : 'updated'));
+  let rate = 0;
+  if (route === 'updated') {
+    const lim = [[new Date(fy+3,3,1),25],[new Date(fy+4,3,1),50],[new Date(fy+5,3,1),60],[new Date(fy+6,3,1),70]];
+    const hit = lim.find(x => fileD < x[0]); rate = hit ? hit[1] : -1;
+  }
+  const taxDue = mode === 'update' ? Math.max(0, NT - adv - earlier) : Math.max(0, NT - adv - sat);
+  let addl = 0, uNote = '';
+  if (route === 'updated') {
+    const base = mode === 'update' ? (Math.max(0, NT - adv) + interest - earlier) : (taxDue + interest);
+    if (rate < 0) uNote = 'The 48-month window for an updated return has closed for this year.';
+    else if (base <= 0) { uNote = 'An updated return can be filed only if it increases the tax payable — not for a refund, a loss or lower tax.'; rate = -2; }
+    else addl = Math.round(base * rate / 100);
+  }
+  const totalNow = taxDue + interest + fee + addl;
+
+  // Status line
+  const sbox = (bg,bd,col) => `padding:10px 14px;background:${bg};border:1px solid ${bd};border-radius:8px;font-size:12px;color:${col};line-height:1.6;margin-bottom:12px`;
+  const today0 = new Date(); const t0 = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate());
+  let st;
+  if (route === 'ontime') st = `<div style="${sbox('#F0FDF4','#BBF7D0','#065F46')}">✓ Filed by the due date (${rfDate(due)}) — no late fee and no interest u/s 234A.</div>`;
+  else if (route === 'belated') { const dl = Math.round((belatedEnd - t0)/86400000); st = `<div style="${sbox('#FFFBEB','#FDE68A','#92400E')}">⚠ <strong>Belated return u/s 139(4)</strong> — due date was ${rfDate(due)}. Allowed till <strong>${rfDate(belatedEnd)}</strong>${dl>=0?` (<strong>${dl} days left</strong>)`:''}. Losses (except house property) cannot be carried forward.</div>`; }
+  else if (rate > 0) st = `<div style="${sbox('#FEF2F2','#FECACA','#991B1B')}">⛔ ${mode==='update'?'Updated return':'Belated-return deadline ('+rfDate(belatedEnd)+') is over'} → <strong>Updated return (ITR-U) u/s 139(8A)</strong> with additional tax of <strong>${rate}%</strong> of tax + interest. Last date: 31 Mar ${fy+6}.</div>`;
+  else st = `<div style="${sbox('#FEF2F2','#FECACA','#991B1B')}">⛔ ${uNote}</div>`;
+
+  const sm = s => s ? ` <span style="font-size:10.5px;color:var(--muted);font-weight:400">(${s})</span>` : '';
+  let h = st;
+  if (regimeNote) h += `<div style="${sbox('#FFF7ED','#FED7AA','#92400E')}">${regimeNote}</div>`;
+  h += row('Due date u/s 139(1)', rfDate(due));
+  h += row('Date of filing', rfDate(fileD));
+  if (isIndGroup) h += row('Regime used', r === rO ? 'Old regime' : 'New regime');
+  h += row('Total tax liability', fmt(r.totalTax));
+  if (tdsTcs) h += row('Less: TDS / TCS', fmt(-tdsTcs), 'sub');
+  if (adv) h += row('Less: Advance tax', fmt(-adv), 'sub');
+  if (sat) h += row('Less: Self-assessment tax paid', fmt(-sat), 'sub');
+  if (earlier) h += row('Less: Paid with earlier return', fmt(-earlier), 'sub');
+  h += row('Tax still payable', fmt(taxDue));
+  h += row('Interest u/s 234A — late return' + sm(aTxt), fmt(i234A));
+  h += row('Interest u/s 234B — advance tax &lt; 90%' + sm(bTxt), fmt(i234B));
+  h += row('Interest u/s 234C — instalments' + sm(cTxt.join('; ')), fmt(i234C));
+  h += row('Late fee u/s 234F', fmt(fee));
+  if (route === 'updated' && rate > 0) h += row(`Additional tax u/s 140B (ITR-U @ ${rate}%)`, fmt(addl));
+  h += row('Total payable now', fmt(totalNow), 'total payable');
+
+  const notes = [];
+  if (!liableAdv) notes.push(srExempt ? 'Resident senior citizen without business income — no advance tax, so no 234B / 234C.' : 'Tax after TDS/TCS is below ₹10,000 — no advance tax, so no 234B / 234C.');
+  if (atNote) notes.push(atNote);
+  notes.push('Interest is 1% per month or part of a month, on amounts rounded down to ₹100.');
+  notes.push('234C here does not adjust for capital gains or winnings that arose after an instalment date.');
+  notes.push('Where CBDT extended the due date, check the circular: 234A can still run from the original date in some cases (e.g. large self-assessment tax).');
+  if (route === 'updated') notes.push('ITR-U cannot be filed if search / survey / assessment proceedings are pending for the year.');
+  h += `<div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.7">${notes.map(n=>'• '+n).join('<br>')}</div>`;
+  card.innerHTML = wrap(h);
+  card.style.display = 'block';
 }
 
 function cmpRow(label, valNew, valOld, lowerBetter) {
