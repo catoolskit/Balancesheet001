@@ -2048,6 +2048,7 @@ function renderFilingCard() {
   const card = document.getElementById(isCmp ? 'filingCardCmp' : 'filingCard');
   const other = document.getElementById(isCmp ? 'filingCard' : 'filingCardCmp');
   if (other) { other.style.display = 'none'; other.innerHTML = ''; }
+  window._lateExtra = 0;
   if (!card) return;
   if (!RF_DUE[currentYear]) { card.style.display = 'none'; card.innerHTML = ''; return; }
 
@@ -2146,6 +2147,16 @@ function renderFilingCard() {
     else addl = Math.round(base * rate / 100);
   }
   const totalNow = taxDue + interest + fee + addl;
+  window._lateExtra = interest + fee + addl;
+  if (!isCmp && window._lateExtra > 0) {
+    const tots = document.querySelectorAll('#resultBody .result-row.total');
+    const last = tots[tots.length - 1];
+    if (last) {
+      last.className = 'result-row total payable';
+      last.querySelector('.lbl').textContent = 'Total Payable (incl. late fee & interest)';
+      last.querySelector('.val').textContent = fmt(totalNow);
+    }
+  }
 
   // Status line
   const sbox = (bg,bd,col) => `padding:10px 14px;background:${bg};border:1px solid ${bd};border-radius:8px;font-size:12px;color:${col};line-height:1.6;margin-bottom:12px`;
@@ -2444,7 +2455,7 @@ renderResult = function(r) {
   const html = _origRenderResult(r);
   setTimeout(() => {
     renderDonutChart(r.normalTaxAfterRebate || 0, r.totalSurcharge || 0, r.cess || 0, r.totalSpecialTax || 0);
-    if ((r.totalTax || 0) === 0) fireConfetti();
+    if ((r.totalTax || 0) === 0 && !(window._lateExtra > 0)) fireConfetti();
   }, 500);
   return html;
 };
