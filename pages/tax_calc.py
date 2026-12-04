@@ -1,14 +1,9 @@
-# Split out of app.py on 03-Dec-2026. Code moved unchanged.
-from pages.common import BASE_CSS
+# Split out of app.py on 03-Dec-2026. Redesigned + fixes 04-Dec-2026.
+from pages.common import BASE_CSS, TOOL_CSS, TOOL_NAV, TOOL_FOOTER
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  INCOME TAX CALCULATOR — PY 2025-26 / AY 2026-27
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-#  INCOME TAX CALCULATOR — Multi-Year: PY 2023-24 to PY 2026-27
+#  INCOME TAX CALCULATOR — Multi-Year: PY 2023-24 to Tax Year 2026-27
 # ══════════════════════════════════════════════════════════════════════════════
 
 TAX_CALC_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
@@ -16,66 +11,54 @@ TAX_CALC_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>Income Tax Calculator – CA Toolkit</title>
 
 <style>
-""" + BASE_CSS + r"""
-.nav-links{display:flex;gap:20px;list-style:none}
-.nav-links a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:500;transition:color .2s}
-.nav-links a:hover{color:var(--brand)}
+""" + BASE_CSS + TOOL_CSS + r"""
+.main-wrap{max-width:var(--tk-max);margin:0 auto;padding:6px 24px 40px}
 
-.hero{text-align:center;padding:44px 24px 32px;max-width:700px;margin:0 auto}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;background:#FFFBEB;
-            color:#92400E;border:1px solid #FDE68A;border-radius:99px;
-            padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:18px}
-h1{font-size:clamp(22px,3.5vw,34px);font-weight:800;line-height:1.15;letter-spacing:-.5px;margin-bottom:12px}
-h1 em{font-style:normal;color:var(--accent)}
-.hero p{font-size:14px;color:var(--muted);line-height:1.7;max-width:520px;margin:0 auto}
-
-.main-wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
-
-.regime-toggle{display:flex;justify-content:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
-.regime-btn{padding:10px 28px;border-radius:10px;border:2px solid var(--border);
+.regime-toggle{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.regime-btn{padding:10px 22px;border-radius:10px;border:1.5px solid var(--border2);
             background:var(--white);font-family:inherit;font-size:13px;font-weight:700;
             cursor:pointer;transition:all .2s;color:var(--muted)}
-.regime-btn.active{border-color:var(--brand);background:#EFF6FF;color:var(--brand);box-shadow:0 2px 12px rgba(29,78,216,.12)}
+.regime-btn.active{border-color:var(--brand-d);background:var(--brand-l);color:var(--brand-dk)}
 .regime-btn:hover{border-color:var(--brand)}
 
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-@media(max-width:860px){.calc-grid{grid-template-columns:1fr}}
-.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}}
+.card{background:var(--white);border-radius:14px;border:1px solid var(--border);
       box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
-.card-head{padding:14px 20px;border-bottom:1px solid var(--border);
+.card::before{content:'';display:block;height:3px;background:var(--tk-strip)}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);
            display:flex;align-items:center;gap:10px}
 .card-head .icon{width:32px;height:32px;border-radius:8px;display:flex;
-                 align-items:center;justify-content:center;font-size:16px}
-.card-head h2{font-size:14px;font-weight:700}
+                 align-items:center;justify-content:center;font-size:16px;background:var(--brand-l)!important}
+.card-head h2{font-family:var(--font-head);font-size:14.5px;font-weight:700;color:var(--ink)}
 .card-head p{font-size:12px;color:var(--muted);margin-top:1px}
-.card-body{padding:20px}
+.card-body{padding:18px}
 
-.section-title{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;
+.section-title{font-size:12px;font-weight:700;color:var(--brand-d);text-transform:uppercase;
                letter-spacing:.06em;margin:16px 0 10px;padding-bottom:6px;
                border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
 .section-title:first-child{margin-top:0}
 .field{margin-bottom:12px}
 label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;
       letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
-.hint{font-size:10px;color:var(--muted);margin-top:3px;font-style:italic}
-input[type=number]{width:100%;border:1.5px solid var(--border);border-radius:8px;
+.hint{font-size:10.5px;color:var(--muted);margin-top:3px;font-style:italic}
+input[type=number]{width:100%;border:1.5px solid var(--border2);border-radius:8px;
     padding:9px 12px;font-family:inherit;font-size:13px;color:var(--ink);
     background:var(--white);outline:none;transition:border-color .2s}
-input[type=number]:focus{border-color:var(--brand)}
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
-select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;
+select{width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;
        font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);outline:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:480px){.row2,.row3{grid-template-columns:1fr}}
 
-.btn-calc{width:100%;background:var(--brand);color:#fff;border:none;border-radius:10px;
+.btn-calc{width:100%;background:var(--brand-d);color:#fff;border:none;border-radius:10px;
           padding:13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
-          transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+          transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px;
           margin-top:8px}
-.btn-calc:hover{background:var(--brand-d);transform:translateY(-1px);box-shadow:0 4px 16px rgba(29,78,216,.2)}
+.btn-calc:hover{background:var(--brand-dk)}
 .btn-reset{width:100%;background:#F3F4F6;color:var(--ink);border:none;border-radius:10px;
            padding:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
            transition:background .2s;margin-top:8px}
@@ -90,20 +73,20 @@ select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px
 .result-row .val{font-weight:700;color:var(--ink);text-align:right}
 .result-row.total{padding:14px 0;font-size:15px}
 .result-row.total .lbl{color:var(--ink);font-weight:800}
-.result-row.total .val{color:var(--brand);font-size:17px}
+.result-row.total .val{color:var(--brand-d);font-size:17px}
 .result-row.refund .val{color:var(--green)}
 .result-row.payable .val{color:var(--red)}
 .result-row.sub{font-size:12px;padding:6px 0}
 .result-row.sub .lbl{padding-left:16px;font-size:11px}
 .result-row.sub .val{font-size:12px}
 
-.compare-box{background:linear-gradient(135deg,#EFF6FF,#FFFBEB);border:2px solid var(--brand);
-             border-radius:var(--radius);padding:20px;text-align:center;margin-top:16px}
+.compare-box{background:var(--brand-l);border:1.5px solid var(--brand-d);
+             border-radius:14px;padding:20px;text-align:center;margin-top:0}
 .compare-box h3{font-size:14px;font-weight:800;margin-bottom:6px}
 .compare-box .savings{font-size:28px;font-weight:800;color:var(--green);margin:8px 0}
 .compare-box .regime-winner{font-size:13px;color:var(--muted)}
 .compare-box .regime-winner strong{color:var(--ink)}
-.compare-table{width:100%;margin-top:14px;font-size:12px;border-collapse:collapse}
+.compare-table{width:100%;margin-top:14px;font-size:12px;border-collapse:collapse;background:#fff;border-radius:8px}
 .compare-table th{text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:.06em;
                   color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--border)}
 .compare-table td{text-align:center;padding:8px;border-bottom:1px solid var(--border);font-weight:600}
@@ -130,17 +113,16 @@ select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px
 .print-btn:hover{background:#E5E7EB}
 
 .year-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.year-pill{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);
+.year-pill{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--white);
            font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted);font-family:inherit}
-.year-pill.active{border-color:var(--brand);background:#EFF6FF;color:var(--brand)}
+.year-pill.active{border-color:var(--brand-d);background:var(--brand-l);color:var(--brand-dk)}
 .year-pill:hover{border-color:var(--brand)}
-.year-pill .future-tag{font-size:9px;background:#FDE68A;color:#92400E;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:700}
 
-.at-group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 6px;padding:3px 8px;background:var(--surface);border-radius:5px;display:inline-block}
+.at-group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 6px;padding:3px 8px;background:var(--bg);border-radius:5px;display:inline-block}
 .at-btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.at-btn{padding:7px 13px;border:1.5px solid var(--border);border-radius:20px;background:#fff;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
-.at-btn:hover{border-color:var(--brand);color:var(--brand);background:#EFF6FF}
-.at-btn.active{border-color:var(--brand);background:var(--brand);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.at-btn{padding:7px 13px;border:1.5px solid var(--border2);border-radius:20px;background:#fff;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.at-btn:hover{border-color:var(--brand);color:var(--brand-d);background:var(--brand-l)}
+.at-btn.active{border-color:var(--brand-d);background:var(--brand-d);color:#fff;font-weight:700}
 
 .mat-row:last-child{border-bottom:none}
 .mat-row .ml{color:#78350F;font-weight:500}
@@ -156,35 +138,27 @@ select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px
 .at-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:7px 10px;border-bottom:2px solid var(--border);background:#F9FAFB}
 .at-table td{padding:10px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 .at-table tr:last-child td{border-bottom:none}
-.at-table .due{font-weight:700;color:var(--brand)}
-.at-table .pct{font-weight:800;font-size:14px;color:#1E40AF;text-align:center}
+.at-table .due{font-weight:700;color:var(--brand-d)}
+.at-table .pct{font-weight:800;font-size:14px;color:var(--brand-dk);text-align:center}
 .at-table .cumul{font-size:11px;color:var(--muted)}
 .at-table .amt-cell{font-weight:700;color:var(--ink);text-align:right}
 .at-table tr.overdue td{background:#FEF2F2}
 .at-table tr.upcoming td{background:#FFFBEB}
 .at-table tr.done td{background:#F0FDF4}
 
-.assessee-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:#EFF6FF;color:#1E40AF;margin-bottom:10px}
+.assessee-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:var(--brand-l);color:var(--brand-dk);margin-bottom:10px}
+.info-teal{padding:10px 14px;background:var(--brand-l);border:1px solid var(--brand-m);border-radius:8px;font-size:11px;color:var(--brand-dk)}
 
-/* ═══════════════════════════════════════════
-   ANIMATIONS & MICRO-INTERACTIONS
-   ═══════════════════════════════════════════ */
-
-/* ── Scroll-reveal cards ── */
+/* ═══ ANIMATIONS (unchanged behaviour) ═══ */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
 .reveal.visible{opacity:1;transform:translateY(0)}
 .reveal-delay-1{transition-delay:.08s}
 .reveal-delay-2{transition-delay:.16s}
 .reveal-delay-3{transition-delay:.24s}
 .reveal-delay-4{transition-delay:.32s}
-
-/* ── Result panel slide-in ── */
 @keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .result-panel.show{animation:slideUp .5s cubic-bezier(.22,1,.36,1) forwards}
-.result-row{animation:fadeIn .3s ease both}
-
-/* ── Calculate button states ── */
 .btn-calc{position:relative;overflow:hidden}
 .btn-calc .btn-text{transition:opacity .2s}
 .btn-calc .btn-spinner{position:absolute;display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
@@ -193,26 +167,18 @@ select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px
 .btn-calc.loading .btn-spinner{display:block}
 .btn-calc .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rippleAnim .55s linear;pointer-events:none}
 @keyframes rippleAnim{to{transform:scale(4);opacity:0}}
-
-/* ── Progress bar ── */
-#calcProgress{position:fixed;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,var(--brand),#60A5FA,var(--green));z-index:9999;transition:width .35s ease;border-radius:0 3px 3px 0;box-shadow:0 0 8px rgba(37,99,235,.5)}
-
-/* ── Number counter ── */
+#calcProgress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--brand);z-index:9999;transition:width .35s ease;border-radius:0 3px 3px 0}
 .count-anim{display:inline-block;transition:transform .1s}
-
-/* ── Tax Donut Chart ── */
 #taxChartWrap{margin-top:20px;padding:16px;background:#F9FAFB;border-radius:12px;border:1px solid var(--border)}
 #taxChartWrap h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:14px;text-align:center}
 .donut-container{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
-.donut-svg{flex-shrink:0;filter:drop-shadow(0 4px 12px rgba(0,0,0,.08))}
+.donut-svg{flex-shrink:0}
 .donut-legend{display:flex;flex-direction:column;gap:8px;min-width:140px}
 .donut-legend-item{display:flex;align-items:center;gap:8px;font-size:12px}
 .donut-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .donut-label{color:var(--muted);font-weight:500}
 .donut-val{font-weight:700;color:var(--ink);margin-left:auto}
 .donut-segment{transition:stroke-dasharray .8s cubic-bezier(.22,1,.36,1),stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
-
-/* ── Regime bar chart ── */
 #regimeChartWrap{margin-top:16px;padding:16px;background:#F9FAFB;border-radius:12px;border:1px solid var(--border)}
 #regimeChartWrap h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:14px;text-align:center}
 .bar-chart{display:flex;flex-direction:column;gap:10px}
@@ -222,76 +188,30 @@ select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px
 .bar-fill{height:100%;border-radius:6px;width:0;transition:width 1s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
 .bar-fill span{font-size:10px;font-weight:700;color:#fff;white-space:nowrap}
 .bar-val{width:90px;font-weight:700;font-size:11px;color:var(--ink);flex-shrink:0}
-
-/* ── Confetti ── */
 .confetti-piece{position:fixed;width:8px;height:8px;top:-10px;border-radius:2px;pointer-events:none;z-index:9998;animation:confettiFall linear forwards}
 @keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
-
-/* ── Assessee button pop ── */
-.at-btn{transition:all .18s cubic-bezier(.34,1.56,.64,1)}
-.at-btn.active{transform:scale(1.05)}
-.at-btn:active{transform:scale(.95)}
-
-/* ── Input focus ring glow ── */
-input[type=number]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);outline:none}
-
-/* ── Card hover lift ── */
-.card{transition:box-shadow .25s,transform .25s}
-.card:hover{box-shadow:0 8px 32px rgba(0,0,0,.10);transform:translateY(-2px)}
-
-/* ── Year pill bounce ── */
-.year-pill{transition:all .2s cubic-bezier(.34,1.56,.64,1)}
-.year-pill.active{transform:scale(1.06)}
-
-/* ── Regime btn pop ── */
-.regime-btn{transition:all .2s cubic-bezier(.34,1.56,.64,1)}
-.regime-btn.active{transform:scale(1.04)}
-
-/* ── Result row stagger ── */
+.at-btn:active{transform:scale(.97)}
+input[type=number]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,148,136,.12);outline:none}
 @keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
 .result-row{animation:rowIn .3s ease both}
-
-/* ── Total row pulse ── */
-@keyframes totalPulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
-.result-row.total{animation:rowIn .4s ease both, totalPulse .4s ease .5s}
-
-/* ── Toast slide & bounce ── */
-@keyframes toastIn{0%{transform:translateY(80px) scale(.9)}70%{transform:translateY(-4px) scale(1.02)}100%{transform:translateY(0) scale(1)}}
-.toast.show{animation:toastIn .4s cubic-bezier(.34,1.56,.64,1) forwards}
-
-/* ── Hero text shimmer on load ── */
-@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
-.hero-shimmer{background:linear-gradient(90deg,var(--brand) 0%,#60A5FA 40%,var(--brand) 80%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
-
-/* ── Nav scroll shadow ── */
+.result-row.total{animation:rowIn .4s ease both}
 nav{transition:box-shadow .3s}
-nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
+nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.08)}
 
-@media print{nav,footer,.hero,.regime-toggle,.card:first-child,.btn-calc,.btn-reset,.print-btn,.toast,.year-pills,#calcProgress{display:none!important}
+@media print{nav,footer,.tk-head,.regime-toggle,.card:first-child,.btn-calc,.btn-reset,.print-btn,.toast,.year-pills,#calcProgress,.wa-float,.help-btn{display:none!important}
              .result-panel{display:block!important}.calc-grid{display:block!important}
              .card{box-shadow:none!important;border:1px solid #ccc!important}}
 </style></head><body>
 
 <div id="calcProgress"></div>
-<nav>
-  <a href="/" class="logo">CA<span class="logo-dot"></span><span>Toolkit</span></a>
-  <ul class="nav-links">
-    <li><a href="#input">Calculator</a></li>
-    <li><a href="#result-section">Results</a></li>
-  </ul>
-  <div class="nav-right">
-    {% if username %}<div class="nav-user"><span class="nav-avatar">{{ username[0].upper() }}</span><strong>{{ username }}</strong><span class="badge b-{{ plan }}">{{ plan_label }}</span>{% if is_admin %}<span class="badge" style="background:#EDE9FE;color:#5B21B6">Admin</span>{% endif %}</div><div class="nav-sep"></div>{% if is_admin %}<a href="/admin" class="nav-btn ghost">⚙ Admin</a>{% endif %}{% endif %}
-    <a href="/" class="nav-btn dash">⬅ Dashboard</a>
-    {% if username %}<a href="/logout" class="nav-link">Sign out</a>{% else %}<a href="/login" class="nav-btn">Sign In →</a>{% endif %}
-  </div>
-</nav>
+""" + TOOL_NAV + r"""
 
-<section class="hero">
-  <div class="hero-badge">🧮 Multi-Year · PY 2023-24 to PY 2026-27</div>
-  <h1>Income Tax <em class="hero-shimmer">Calculator</em></h1>
-  <p>Calculate tax under Old &amp; New Regime for any year from PY 2023-24 to PY 2026-27. Income under 5 heads, deductions, TDS/TCS — instant comparison with slab-wise breakup.</p>
-</section>
+<header class="tk-head">
+  <span class="tk-badge free">Free · PY 2023-24 to Tax Year 2026-27</span>
+  <h1 class="tk-title">Income Tax <em>Calculator</em></h1>
+  <p class="tk-sub">Old vs New regime for every assessee type — 5 heads of income, deductions, capital gains, MAT/AMT, TDS/TCS and the advance tax schedule, with slab-wise breakup.</p>
+</header>
 
 <div class="main-wrap">
 
@@ -308,25 +228,25 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <!-- ──── BASIC INFO ──── -->
     <div class="card reveal reveal-delay-1">
       <div class="card-head">
-        <div class="icon" style="background:#EFF6FF">👤</div>
-        <div><h2>Basic Information</h2><p>Assessee details &amp; Assessment Year</p></div>
+        <div class="icon">👤</div>
+        <div><h2>Basic Information</h2><p>Assessee details &amp; year</p></div>
       </div>
       <div class="card-body">
         <div class="field">
-          <label>Assessment Year</label>
+          <label>Year</label>
           <div class="year-pills" id="yearPills">
             <button class="year-pill" onclick="setYear('2023-24')">PY 2023-24<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">AY 2024-25</span></button>
             <button class="year-pill" onclick="setYear('2024-25')">PY 2024-25<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">AY 2025-26</span></button>
-            <button class="year-pill active" onclick="setYear('2025-26')">PY 2025-26<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">AY 2026-27</span></button>
-            <button class="year-pill" onclick="setYear('2026-27')">PY 2026-27<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">AY 2027-28</span><span class="future-tag">Upcoming</span></button>
+            <button class="year-pill" onclick="setYear('2025-26')">PY 2025-26<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">AY 2026-27</span></button>
+            <button class="year-pill active" onclick="setYear('2026-27')">Tax Year 2026-27<br/><span style="font-size:10px;font-weight:400;color:var(--muted)">IT Act 2025 · current</span></button>
           </div>
-          <div id="futureYearNote" style="display:none;margin-top:6px;padding:8px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:11px;color:#92400E;font-weight:500">
-            ⚠️ PY 2026-27 rates are based on Union Budget 2026 (no changes from PY 2025-26). Final rates subject to any future amendments.
+          <div id="futureYearNote" class="info-teal" style="margin-top:6px">
+            ℹ️ Tax Year 2026-27 (FY 2026-27) is the first year under the Income-tax Act 2025. Slabs and rates used here are the same as PY 2025-26 — verify against the Finance Act before filing.
           </div>
         </div>
         <div class="field">
           <label>Assessee Name <span style="font-weight:400;text-transform:none">(optional)</span></label>
-          <input type="text" id="assesseeName" placeholder="e.g. Rajesh Kumar / ABC Pvt Ltd" style="border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13px;width:100%"/>
+          <input type="text" id="assesseeName" placeholder="e.g. Rajesh Kumar / ABC Pvt Ltd" style="border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13px;width:100%"/>
         </div>
 
         <!-- ── TYPE OF ASSESSEE — visible button grid ── -->
@@ -351,7 +271,6 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
             <option value="artificial_person">Artificial Juridical Person</option>
           </select>
 
-          <!-- Group: Individuals -->
           <div class="at-group-label">👤 Individual</div>
           <div class="at-btn-row">
             <button class="at-btn active" data-val="individual_below60" onclick="selectAssessee(this,'individual_below60')">Below 60 yrs</button>
@@ -360,19 +279,16 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
             <button class="at-btn" data-val="individual_nri" onclick="selectAssessee(this,'individual_nri')">NRI</button>
           </div>
 
-          <!-- Group: HUF -->
           <div class="at-group-label">🏠 HUF</div>
           <div class="at-btn-row">
             <button class="at-btn" data-val="huf" onclick="selectAssessee(this,'huf')">HUF (Hindu Undivided Family)</button>
           </div>
 
-          <!-- Group: Firm / LLP -->
           <div class="at-group-label">🤝 Firm / LLP</div>
           <div class="at-btn-row">
             <button class="at-btn" data-val="firm" onclick="selectAssessee(this,'firm')">Partnership Firm / LLP</button>
           </div>
 
-          <!-- Group: Companies -->
           <div class="at-group-label">🏢 Company</div>
           <div class="at-btn-row">
             <button class="at-btn" data-val="company_domestic" onclick="selectAssessee(this,'company_domestic')">Domestic Co.</button>
@@ -381,7 +297,6 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
             <button class="at-btn" data-val="company_small" onclick="selectAssessee(this,'company_small')">Small Co. (115BA)</button>
           </div>
 
-          <!-- Group: Others -->
           <div class="at-group-label">🏛️ Others</div>
           <div class="at-btn-row">
             <button class="at-btn" data-val="aop_boi" onclick="selectAssessee(this,'aop_boi')">AOP / BOI</button>
@@ -397,7 +312,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
           <div class="row2">
             <div class="field">
               <label>Age Category</label>
-              <div id="ageBadge" style="padding:8px 14px;background:#EFF6FF;border-radius:8px;font-size:12px;font-weight:600;color:#1E40AF;display:inline-block">Below 60 years</div>
+              <div id="ageBadge" style="padding:8px 14px;background:var(--brand-l);border-radius:8px;font-size:12px;font-weight:600;color:var(--brand-dk);display:inline-block">Below 60 years</div>
             </div>
             <div class="field">
               <label>Residential Status</label>
@@ -411,7 +326,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
         <!-- Company-specific info -->
         <div id="companyFields" style="display:none">
-          <div id="matInfo" style="padding:10px 14px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:11px;color:#1E40AF;margin-top:4px">
+          <div id="matInfo" class="info-teal" style="margin-top:4px">
             <strong>ℹ️ MAT u/s 115JB:</strong> Tax payable is higher of normal tax or 15% of Book Profit (+ surcharge + cess). Enter Book Profit in the MAT section below.
           </div>
         </div>
@@ -433,7 +348,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <!-- ──── INCOME HEADS (Dynamic per assessee) ──── -->
     <div class="card">
       <div class="card-head">
-        <div class="icon" style="background:#F0FDF4">💰</div>
+        <div class="icon">💰</div>
         <div><h2>Income Details</h2><p id="incomeCardSub">Gross Total Income computation</p></div>
       </div>
       <div class="card-body">
@@ -504,13 +419,13 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
               </div>
               <div class="field"></div>
             </div>
-            <div style="font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 8px;padding:4px 10px;background:#EFF6FF;border-radius:6px;display:inline-block">📅 Post-23 July 2024 (New Rates)</div>
+            <div style="font-size:11px;font-weight:700;color:var(--brand-dk);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 8px;padding:4px 10px;background:var(--brand-l);border-radius:6px;display:inline-block">📅 Post-23 July 2024 (New Rates)</div>
           </div>
           <div class="row2">
             <div class="field">
               <label id="stcg111aLabel">STCG u/s 111A (equity, STT paid)</label>
               <input type="number" id="stcg111a" placeholder="0" min="0"/>
-              <p class="hint" id="stcgRateHint">Rate varies by year</p>
+              <p class="hint" id="stcgRateHint">Taxed at 20%</p>
             </div>
             <div class="field">
               <label>STCG — Other (non-equity)</label>
@@ -522,12 +437,12 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
             <div class="field">
               <label id="ltcg112aLabel">LTCG u/s 112A (equity, STT paid)</label>
               <input type="number" id="ltcg112a" placeholder="0" min="0"/>
-              <p class="hint" id="ltcgRateHint">Rate &amp; exemption varies by year</p>
+              <p class="hint" id="ltcgRateHint">12.5% above ₹1.25 lakh exemption</p>
             </div>
             <div class="field">
               <label id="ltcgOtherLabel">LTCG — Other (property, debt etc.)</label>
               <input type="number" id="ltcgOther" placeholder="0" min="0"/>
-              <p class="hint" id="ltcgOtherHint">Rate varies by year</p>
+              <p class="hint" id="ltcgOtherHint">12.5%</p>
             </div>
           </div>
 
@@ -566,7 +481,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
         <!-- ═══ COMPANY ═══ -->
         <div id="inc_company" style="display:none">
-          <div style="margin-bottom:14px;padding:10px 14px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:11px;color:#1E40AF">
+          <div class="info-teal" style="margin-bottom:14px">
             <strong>ℹ️ Company Income:</strong> Enter net taxable income computed as per IT Act provisions (after all allowable business deductions, depreciation, etc.).
           </div>
 
@@ -704,7 +619,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <!-- ──── DEDUCTIONS (OLD REGIME) ──── -->
     <div class="card" id="deductions-card">
       <div class="card-head">
-        <div class="icon" style="background:#FFFBEB">🧾</div>
+        <div class="icon">🧾</div>
         <div><h2>Deductions (Chapter VI-A)</h2><p>Applicable in Old Regime only (except 80CCD(2))</p></div>
       </div>
       <div class="card-body">
@@ -759,11 +674,10 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <!-- ──── MAT / AMT ──── -->
     <div class="card" id="matAmtCard" style="display:none">
       <div class="card-head">
-        <div class="icon" style="background:#FEF3C7">⚖️</div>
+        <div class="icon">⚖️</div>
         <div><h2 id="matAmtCardTitle">MAT / AMT Computation</h2><p id="matAmtCardSub">Minimum Alternate Tax u/s 115JB / 115JC</p></div>
       </div>
       <div class="card-body">
-        <!-- MAT (Companies) -->
         <div id="matSection">
           <div class="section-title">📋 MAT u/s 115JB — Companies</div>
           <div class="row2">
@@ -786,7 +700,6 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
             <div id="matResultRows"></div>
           </div>
         </div>
-        <!-- AMT (Non-companies) -->
         <div id="amtSection" style="display:none">
           <div class="section-title">📋 AMT u/s 115JC — Firms / LLPs / Individuals / HUF / AOP</div>
           <div class="field">
@@ -808,7 +721,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <!-- ──── TDS / TCS / ADVANCE TAX ──── -->
     <div class="card">
       <div class="card-head">
-        <div class="icon" style="background:#F5F3FF">🏦</div>
+        <div class="icon">🏦</div>
         <div><h2>Tax Already Paid</h2><p>TDS, TCS &amp; Advance Tax</p></div>
       </div>
       <div class="card-body">
@@ -842,12 +755,11 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
       <div class="card" id="singleResult" style="display:none">
         <div class="card-head">
-          <div class="icon" style="background:#ECFDF5">📊</div>
+          <div class="icon">📊</div>
           <div><h2 id="resultTitle">Tax Computation</h2><p id="resultSubtitle"></p></div>
         </div>
         <div class="card-body">
           <div id="resultBody"></div>
-          <!-- Donut chart -->
           <div id="taxChartWrap" style="display:none">
             <h3>Tax Breakdown</h3>
             <div class="donut-container">
@@ -877,7 +789,6 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
           </table>
         </div>
 
-        <!-- Regime bar chart -->
         <div id="regimeChartWrap">
           <h3>📊 Visual Comparison</h3>
           <div class="bar-chart" id="regimeBarChart"></div>
@@ -885,7 +796,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
         <div class="card" style="margin-top:16px">
           <div class="card-head">
-            <div class="icon" style="background:#EFF6FF">📊</div>
+            <div class="icon">📊</div>
             <div><h2>New Regime — Detailed</h2></div>
           </div>
           <div class="card-body"><div id="newRegimeDetail"></div></div>
@@ -893,7 +804,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
         <div class="card" style="margin-top:16px">
           <div class="card-head">
-            <div class="icon" style="background:#FFFBEB">📊</div>
+            <div class="icon">📊</div>
             <div><h2>Old Regime — Detailed</h2></div>
           </div>
           <div class="card-body"><div id="oldRegimeDetail"></div></div>
@@ -904,7 +815,7 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 
       <div class="card" style="margin-top:16px" id="slabCard">
         <div class="card-head">
-          <div class="icon" style="background:#F0FDF4">📋</div>
+          <div class="icon">📋</div>
           <div><h2>Slab-wise Tax Breakup</h2><p id="slabRegimeLabel"></p></div>
         </div>
         <div class="card-body" id="slabBody"></div>
@@ -913,35 +824,31 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
       <div class="disclaimer" id="disclaimerBox">
         <strong>⚠ Disclaimer:</strong> This calculator is for estimation purposes only. Actual tax liability may differ
         based on specific exemptions, deductions, and interpretations. Always consult a qualified Chartered Accountant
-        for final tax computation. Surcharge marginal relief is indicative. Special rate incomes (capital gains, winnings)
-        are not eligible for Section 87A rebate.
+        for final tax computation. Surcharge marginal relief is indicative. Rebate u/s 87A is only for resident
+        individuals and is not allowed against tax on special-rate incomes (capital gains, winnings).
       </div>
       <div class="disclaimer future" id="futureDisclaimer" style="display:none;margin-top:8px">
-        <strong>📅 Future Year Note:</strong> PY 2026-27 (AY 2027-28) rates are based on the Union Budget 2026 which
-        retained PY 2025-26 slab rates without changes. These rates are subject to any future amendments or notifications
-        by the Government. Always verify with the latest Finance Act before finalizing.
+        <strong>📅 Note:</strong> Rates for this year are subject to any later amendment. Verify with the latest Finance Act before finalising.
       </div>
 
-      <!-- ──── MAT/AMT RESULT IN RESULTS PANEL ──── -->
       <div id="matAmtResultCard" style="display:none;margin-top:16px">
         <div class="card">
           <div class="card-head">
-            <div class="icon" style="background:#FEF3C7">⚖️</div>
+            <div class="icon">⚖️</div>
             <div><h2 id="matAmtResTitle">MAT / AMT Summary</h2><p>Minimum Alternate Tax computation result</p></div>
           </div>
           <div class="card-body" id="matAmtResBody"></div>
         </div>
       </div>
 
-      <!-- ──── ADVANCE TAX SCHEDULE (PY 2026-27 only) ──── -->
       <div id="advanceTaxCard" style="display:none;margin-top:16px">
         <div class="card">
           <div class="card-head">
-            <div class="icon" style="background:#EFF6FF">📅</div>
-            <div><h2>Advance Tax Schedule — PY 2026-27</h2><p>Instalment-wise liability u/s 208 &amp; 211</p></div>
+            <div class="icon">📅</div>
+            <div><h2>Advance Tax Schedule — Tax Year 2026-27</h2><p>Instalment-wise liability u/s 208 &amp; 211</p></div>
           </div>
           <div class="card-body">
-            <div style="padding:10px 14px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:11px;color:#1E40AF;margin-bottom:14px">
+            <div class="info-teal" style="margin-bottom:14px">
               <strong>ℹ️ Who must pay?</strong> Every assessee whose estimated tax liability for the year is ₹10,000 or more (after TDS/TCS) must pay advance tax. Senior citizens (60+) with no business income are exempt u/s 207.
             </div>
             <div id="advanceTaxTable"></div>
@@ -957,14 +864,14 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
     <div id="preCalcInfo">
       <div class="card" id="refSlabCard">
         <div class="card-head">
-          <div class="icon" style="background:#EFF6FF">📋</div>
+          <div class="icon">📋</div>
           <div><h2 id="refSlabTitle">New Regime Slab Rates</h2><p id="refSlabSub"></p></div>
         </div>
         <div class="card-body" id="refSlabBody"></div>
       </div>
       <div class="card">
         <div class="card-head">
-          <div class="icon" style="background:#FFFBEB">📋</div>
+          <div class="icon">📋</div>
           <div><h2>Old Regime Slab Rates</h2><p>Unchanged across all years</p></div>
         </div>
         <div class="card-body">
@@ -977,12 +884,12 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
               <tr><td>Above ₹10,00,000</td><td class="amt">30%</td></tr>
             </tbody>
           </table>
-          <p class="hint" style="margin-top:10px">Senior citizens (60-80): exempt up to ₹3L. Super seniors (80+): exempt up to ₹5L. Rebate u/s 87A: up to ₹5L → max ₹12,500.</p>
+          <p class="hint" style="margin-top:10px">Senior citizens (60-80): exempt up to ₹3L. Super seniors (80+): exempt up to ₹5L. Rebate u/s 87A (resident individuals): total income up to ₹5L → max ₹12,500.</p>
         </div>
       </div>
       <div class="card">
         <div class="card-head">
-          <div class="icon" style="background:#F5F3FF">📋</div>
+          <div class="icon">📋</div>
           <div><h2>Special Rate Incomes</h2><p id="refSpecialSub"></p></div>
         </div>
         <div class="card-body" id="refSpecialBody"></div>
@@ -992,62 +899,30 @@ nav.scrolled{box-shadow:0 4px 24px rgba(0,0,0,.10)}
 </div>
 </div>
 
-<footer>
-  <div class="ft-main">
-    <div>
-      <div class="ft-brand-name">CA<span>Toolkit</span></div>
-      <p class="ft-brand-desc">CA Toolkit is a comprehensive utility platform built by a CA Article from Ludhiana, Punjab, providing automation tools for Indian Chartered Accountants. The platform saves hours of manual work every year — from Balance Sheet year-shift to GST reconciliation, tax calculations, and more.</p>
-    </div>
-    <div>
-      <div class="ft-col-title">Know More</div>
-      <ul class="ft-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/">BS Year Shift</a></li>
-        <li><a href="/tool/tb-to-bs">TB → Balance Sheet</a></li>
-        <li><a href="/tool/tax-calculator">Tax Calculator</a></li>
-        <li><a href="/privacy">Privacy Policy</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="ft-col-title">Contact Us</div>
-      <div class="ft-contact-name">CA Toolkit</div>
-      <div class="ft-contact-addr">Built for Indian Chartered Accountants<br/>Created by CA Article · Ludhiana, Punjab</div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <span class="ft-bottom-left">©2026 CA Toolkit · All Rights Reserved</span>
-    <span class="ft-bottom-right">Built for Indian CAs · Ludhiana, Punjab</span>
-  </div>
-</footer>
+""" + TOOL_FOOTER + r"""
 <div class="toast" id="toast"></div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   INCOME TAX CALCULATOR — Multi-Year Engine (Enhanced)
-   PY 2023-24 | PY 2024-25 | PY 2025-26 | PY 2026-27 (upcoming)
-   Features: All Assessee Types · MAT/AMT · Advance Tax Schedule
+   INCOME TAX CALCULATOR — Multi-Year Engine
+   PY 2023-24 | PY 2024-25 | PY 2025-26 | Tax Year 2026-27 (IT Act 2025)
    ═══════════════════════════════════════════════════════════════════════ */
 
 let currentRegime = 'new';
-let currentYear = '2025-26';
+let currentYear = '2026-27';
 
 /* ── ASSESSEE TYPE CONFIGURATION ──────────────────────────────────── */
 const ASSESSEE_CFG = {
-  // Individuals
   individual_below60:    { label:'Individual – Below 60', group:'individual', age:'below60', canAmt:true },
   individual_senior:     { label:'Individual – Senior Citizen (60–80)', group:'individual', age:'senior', canAmt:true },
   individual_supersenior:{ label:'Individual – Super Senior (80+)', group:'individual', age:'supersenior', canAmt:true },
   individual_nri:        { label:'Individual – NRI', group:'individual', age:'below60', isNRI:true, canAmt:true },
-  // HUF
   huf:                   { label:'HUF', group:'individual', age:'below60', canAmt:true },
-  // Firms / LLPs
   firm:                  { label:'Firm / LLP', group:'firm', flatRate:0.30, surchargeThreshold:1e7, surchargeRate:0.12, canAmt:true },
-  // Companies
   company_domestic:      { label:'Domestic Company', group:'company', flatRate:0.22, surchargeThreshold:1e7, surchargeRateLow:0.07, surchargeRateHigh:0.12, canMat:true },
   company_foreign:       { label:'Foreign Company', group:'company', flatRate:0.40, surchargeRateLow:0.02, surchargeRateHigh:0.05, surchargeThreshold:1e7, canMat:true },
   company_mfg_new:       { label:'New Mfg Co. u/s 115BAB', group:'company', flatRate:0.15, surchargeRate:0.10, matRate:0.09, canMat:true },
   company_small:         { label:'Domestic Co. ≤₹400Cr (Sec 115BA)', group:'company', flatRate:0.25, surchargeRateLow:0.07, surchargeRateHigh:0.12, surchargeThreshold:1e7, canMat:true },
-  // Others
   aop_boi:               { label:'AOP / BOI', group:'individual', age:'below60', canAmt:true },
   cooperative:           { label:'Co-operative Society', group:'coop', canAmt:true },
   trust_aop:             { label:'Trust / AOP (Registered)', group:'individual', age:'below60', canAmt:true },
@@ -1078,14 +953,12 @@ function onAssesseeTypeChange() {
   const isCoop = ac.group === 'coop';
   const isLocal= ac.group === 'local';
 
-  // ── Income panel visibility ──────────────────────────────────────
   document.getElementById('inc_individual').style.display = (isInd) ? 'block' : 'none';
   document.getElementById('inc_company').style.display    = isCo   ? 'block' : 'none';
   document.getElementById('inc_firm').style.display       = isFirm ? 'block' : 'none';
   document.getElementById('inc_coop').style.display       = isCoop ? 'block' : 'none';
   document.getElementById('inc_local').style.display      = isLocal? 'block' : 'none';
 
-  // Card subtitle
   const subMap = {
     individual:'All 5 Heads of Income', huf:'All 5 Heads of Income',
     firm:'Business, Capital Gains & Other Sources',
@@ -1101,7 +974,6 @@ function onAssesseeTypeChange() {
   };
   document.getElementById('incomeCardSub').textContent = subMap[t] || 'Gross Total Income computation';
 
-  // ── Age badge for individuals ────────────────────────────────────
   const ageBadge = document.getElementById('ageBadge');
   if (ageBadge) {
     const ageMap = {
@@ -1112,13 +984,11 @@ function onAssesseeTypeChange() {
     ageBadge.textContent = ageMap[t] || '';
   }
 
-  // ── Show/hide Basic Info sub-sections ───────────────────────────
   document.getElementById('individualFields').style.display  = isInd  ? 'block' : 'none';
   document.getElementById('companyFields').style.display     = isCo   ? 'block' : 'none';
   document.getElementById('firmFields').style.display        = isFirm ? 'block' : 'none';
   document.getElementById('aopFields').style.display         = (isCoop || isLocal) ? 'block' : 'none';
 
-  // ── Regime toggle visibility ─────────────────────────────────────
   const regimeToggle = document.querySelector('.regime-toggle');
   if (isCo || isFirm || isLocal) {
     regimeToggle.style.display = 'none';
@@ -1127,7 +997,6 @@ function onAssesseeTypeChange() {
     regimeToggle.style.display = 'flex';
   }
 
-  // ── Deductions card ──────────────────────────────────────────────
   const dc = document.getElementById('deductions-card');
   if (isCo || isFirm || isCoop || isLocal) {
     dc.style.display = 'none';
@@ -1137,11 +1006,9 @@ function onAssesseeTypeChange() {
     dc.style.pointerEvents = currentRegime === 'new' ? 'none' : 'auto';
   }
 
-  // ── B/F Capital Loss fields — only for individuals / HUF / AOP (not co/firm/coop/local) ──
   const bfLossEl = document.getElementById('bfLossSection');
   if (bfLossEl) bfLossEl.style.display = (isInd) ? 'block' : 'none';
 
-  // ── MAT / AMT card ───────────────────────────────────────────────
   const matCard = document.getElementById('matAmtCard');
   if (ac.canMat) {
     matCard.style.display = 'block';
@@ -1162,7 +1029,6 @@ function onAssesseeTypeChange() {
     matCard.style.display = 'none';
   }
 
-  // ── NRI auto-set ─────────────────────────────────────────────────
   if (ac.isNRI) {
     const rs = document.getElementById('residentialStatus');
     if (rs) rs.value = 'nri';
@@ -1174,7 +1040,7 @@ function onAssesseeTypeChange() {
 /* ── YEAR-SPECIFIC TAX CONFIGURATIONS ─────────────────────────────── */
 const YEAR_CONFIG = {
   '2023-24': {
-    label: 'Tax Year 2024-25',
+    label: 'PY 2023-24 (AY 2024-25)',
     ayLabel: 'AY 2024-25',
     isFuture: false,
     stdDeduction: 50000,
@@ -1196,7 +1062,7 @@ const YEAR_CONFIG = {
     maxSurchargeNew: 0.25,
   },
   '2024-25': {
-    label: 'Tax Year 2025-26',
+    label: 'PY 2024-25 (AY 2025-26)',
     ayLabel: 'AY 2025-26',
     isFuture: false,
     stdDeduction: 75000,
@@ -1224,7 +1090,7 @@ const YEAR_CONFIG = {
     maxSurchargeNew: 0.25,
   },
   '2025-26': {
-    label: 'Tax Year 2026-27',
+    label: 'PY 2025-26 (AY 2026-27)',
     ayLabel: 'AY 2026-27',
     isFuture: false,
     stdDeduction: 75000,
@@ -1247,9 +1113,10 @@ const YEAR_CONFIG = {
     maxSurchargeNew: 0.25,
   },
   '2026-27': {
-    label: 'Tax Year 2027-28',
-    ayLabel: 'AY 2027-28',
-    isFuture: true,
+    label: 'Tax Year 2026-27',
+    ayLabel: 'Tax Year 2026-27',
+    isFuture: false,
+    showNote: true,
     stdDeduction: 75000,
     newSlabs: [
       { upto: 400000,  rate: 0 },
@@ -1289,7 +1156,6 @@ const OLD_SLABS_SUPERSENIOR = [
   { upto: 1000000, rate: 0.20 },
   { upto: Infinity, rate: 0.30 },
 ];
-/* Co-operative Society slabs */
 const COOP_SLABS = [
   { upto: 10000,  rate: 0.10 },
   { upto: 20000,  rate: 0.20 },
@@ -1338,7 +1204,7 @@ function setYear(yr) {
     (c.ltcg112aRate * 100) + '% above ₹' + (c.ltcg112aExempt / 100000).toFixed(2).replace('.00','') + ' lakh exemption';
   document.getElementById('ltcgOtherHint').textContent = c.ltcgOtherLabel;
 
-  document.getElementById('futureYearNote').style.display = c.isFuture ? 'block' : 'none';
+  document.getElementById('futureYearNote').style.display = c.showNote ? 'block' : 'none';
 
   if (!isTrans) {
     ['stcg111aPreJuly','ltcg112aPreJuly','ltcgOtherPreJuly'].forEach(id => {
@@ -1350,7 +1216,6 @@ function setYear(yr) {
   updateRefSlabs();
   document.getElementById('resultPanel').classList.remove('show');
   document.getElementById('preCalcInfo').style.display = 'block';
-  // Hide advance tax card until recalculated
   document.getElementById('advanceTaxCard').style.display = 'none';
   document.getElementById('matAmtResultCard').style.display = 'none';
 }
@@ -1379,9 +1244,7 @@ function updateRefSlabs() {
     prev = s.upto;
   }
   h += '</tbody></table>';
-  const rebateInfo = c.rebateNew.limit >= 1200000
-    ? 'Rebate u/s 87A: Income up to ₹' + (c.rebateNew.limit/100000) + ' lakh → zero tax (max rebate ₹' + c.rebateNew.max.toLocaleString('en-IN') + ').'
-    : 'Rebate u/s 87A: Income up to ₹' + (c.rebateNew.limit/100000) + ' lakh → zero tax (max rebate ₹' + c.rebateNew.max.toLocaleString('en-IN') + ').';
+  const rebateInfo = 'Rebate u/s 87A (resident individuals): total income up to ₹' + (c.rebateNew.limit/100000) + ' lakh → zero tax (max rebate ₹' + c.rebateNew.max.toLocaleString('en-IN') + '), with marginal relief just above the limit.';
   h += '<p class="hint" style="margin-top:10px">' + rebateInfo + ' Standard deduction ₹' + c.stdDeduction.toLocaleString('en-IN') + ' for salaried.</p>';
   document.getElementById('refSlabBody').innerHTML = h;
 
@@ -1449,49 +1312,23 @@ function calcSurcharge(tax, totalIncome, isNewRegime) {
   return tax * rate;
 }
 
-// Compute marginal relief separately so it can be shown in detail
 function calcMarginalRelief(normalTax, specialTax, totalIncome, surcharge, slabs, isNew, normalTaxable) {
-  // Marginal relief: ensures that crossing a surcharge threshold doesn't leave
-  // the taxpayer worse off than if they had earned just at the threshold.
-  //
-  // Standard ICAI formula for each threshold boundary T:
-  //   maxAllowed = (taxAtT + lowerSurchargeAtT) + (actualIncome - T)
-  //   where taxAtT = slab_tax_on_(T - specialIncomeGross) + specialTax
-  //         lowerSurchargeAtT = taxAtT × rateBelow (rate that applied just below T)
-  //   relief = max(0, actualTaxPlusSurcharge - maxAllowed)
-  //
-  // specialIncomeGross = gross LTCG + STCG income (kept constant at threshold)
   const specialIncomeGross = totalIncome - (normalTaxable !== undefined ? normalTaxable : 0);
-
-  // Surcharge rates: {threshold: rate_BELOW_this_threshold}
   const lowerRates = {5000000: 0, 10000000: 0.10, 20000000: 0.15, 50000000: 0.25};
   const thresholds  = [5000000, 10000000, 20000000, 50000000];
-
   const totalBaseTax        = normalTax + specialTax;
   const totalWithSurcharge  = totalBaseTax + surcharge;
-
   let relief      = 0;
   let reliefDetail = { applies: false, threshold: 0, taxAtTh: 0, surchargeAtTh: 0, excess: 0, maxAllowed: 0, actualWithSurcharge: 0 };
-
   for (const th of thresholds) {
     if (totalIncome <= th) break;
-
     const excess       = totalIncome - th;
     const lowerRate    = lowerRates[th] || 0;
-
-    // Normal income if total GTI were exactly at threshold (keep special income same)
     const normalAtTh   = Math.max(0, th - specialIncomeGross);
-
-    // Tax at threshold
     const taxAtThNormal  = calcSlabTax(normalAtTh, slabs).tax;
-    const taxAtTh        = taxAtThNormal + specialTax;          // special rate tax stays same
-
-    // Surcharge at the LOWER rate (rate applicable just below this threshold)
+    const taxAtTh        = taxAtThNormal + specialTax;
     const surchargeAtTh  = taxAtTh * lowerRate;
-
-    // Maximum tax+surcharge the taxpayer should pay
     const maxAllowed     = taxAtTh + surchargeAtTh + excess;
-
     if (totalWithSurcharge > maxAllowed) {
       const r = totalWithSurcharge - maxAllowed;
       if (r > relief) {
@@ -1513,8 +1350,6 @@ function calcSurchargeCapped(tax, totalIncome) {
 function computeForCompanyFirm(ac, totalIncome) {
   const flatRate = ac.flatRate;
   let baseTax = totalIncome * flatRate;
-
-  // Surcharge for companies
   let surcharge = 0;
   if (ac.group === 'company') {
     const low = ac.surchargeRateLow || 0;
@@ -1580,7 +1415,6 @@ function computeMatAmt() {
 
 /* ── Advance Tax Schedule ─────────────────────────────────────────── */
 function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
-  // Only for PY 2026-27
   if (currentYear !== '2026-27') {
     document.getElementById('advanceTaxCard').style.display = 'none';
     return;
@@ -1591,7 +1425,6 @@ function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
     return;
   }
 
-  // Instalments for PY 2026-27 (u/s 211)
   const today = new Date();
   const instalments = [
     { due: new Date('2026-06-15'), cumPct: 15,  pct: 15,  label: '1st Instalment' },
@@ -1599,9 +1432,6 @@ function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
     { due: new Date('2026-12-15'), cumPct: 75,  pct: 30,  label: '3rd Instalment' },
     { due: new Date('2027-03-15'), cumPct: 100, pct: 25,  label: '4th Instalment' },
   ];
-
-  // For presumptive income assessees (Sec 44AD/44ADA) — single instalment
-  const isPrespumptive = false; // could add toggle later
 
   let h = `<div style="margin-bottom:12px;padding:10px 14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;font-size:11px;color:#065F46">
     <strong>💡 Total Tax Liability (after TDS/TCS):</strong> ${fmt(netLiability)} — Advance Tax required (≥ ₹10,000)
@@ -1619,21 +1449,16 @@ function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
     </thead>
     <tbody>`;
 
-  let cumAmount = 0;
   instalments.forEach((inst, idx) => {
     const amt = Math.round(netLiability * inst.pct / 100);
     const cumAmt = Math.round(netLiability * inst.cumPct / 100);
-    cumAmount = cumAmt;
-
     const isPast = today > inst.due;
     const isNext = !isPast && (idx === 0 || today > instalments[idx-1].due);
     const rowClass = isPast ? 'overdue' : (isNext ? 'upcoming' : '');
     const statusBadge = isPast
       ? '<span style="font-size:10px;background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:10px;margin-left:6px;font-weight:700">Due</span>'
       : (isNext ? '<span style="font-size:10px;background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:10px;margin-left:6px;font-weight:700">Next</span>' : '');
-
     const dueDateStr = inst.due.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
-
     h += `<tr class="${rowClass}">
       <td><strong>${inst.label}</strong>${statusBadge}</td>
       <td class="pct">${inst.pct}%</td>
@@ -1645,10 +1470,10 @@ function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
 
   h += `</tbody>
     <tfoot>
-      <tr style="background:#EFF6FF;font-weight:800">
+      <tr style="background:var(--brand-l);font-weight:800">
         <td colspan="3" style="padding:10px;font-size:12px">Total Advance Tax</td>
         <td></td>
-        <td class="amt-cell" style="color:var(--brand);font-size:13px">${fmt(netLiability)}</td>
+        <td class="amt-cell" style="color:var(--brand-d);font-size:13px">${fmt(netLiability)}</td>
       </tr>
     </tfoot>
   </table>`;
@@ -1656,11 +1481,11 @@ function renderAdvanceTaxSchedule(totalTax, tdsPaid, tcsPaid) {
   h += `<div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.7">
     <strong>📌 Notes:</strong>
     <ul style="margin:6px 0 0 16px;padding:0">
-      <li>Instalments calculated on <em>estimated</em> total income for PY 2026-27.</li>
-      <li>Assessees under Sec 44AD / 44ADA (presumptive) may pay <strong>entire advance tax by 15 March 2027</strong> (single instalment).</li>
-      <li>Senior citizens (60+) with <em>no</em> business income are <strong>exempt</strong> from advance tax u/s 207.</li>
-      <li>If advance tax paid &lt; 90% of assessed tax → interest u/s 234B @ 1%/month on shortfall.</li>
-      <li>Shortfall in each instalment → interest u/s 234C @ 1%/month for 3 months (1 month for last instalment).</li>
+      <li>Instalments calculated on <em>estimated</em> total income for Tax Year 2026-27.</li>
+      <li>Assessees under presumptive taxation (old Sec 44AD / 44ADA) may pay <strong>entire advance tax by 15 March 2027</strong> (single instalment).</li>
+      <li>Senior citizens (60+) with <em>no</em> business income are <strong>exempt</strong> from advance tax.</li>
+      <li>If advance tax paid &lt; 90% of assessed tax → interest @ 1%/month on shortfall.</li>
+      <li>Shortfall in each instalment → interest @ 1%/month for 3 months (1 month for last instalment).</li>
     </ul>
   </div>`;
 
@@ -1682,7 +1507,6 @@ function computeForRegime(isNew) {
   const isLocal= ac.group === 'local';
   const isInd  = ac.group === 'individual';
 
-  /* ── Read income from the right panel ── */
   let grossSalary=0, exemptAllow=0, stdDed=0, salaryIncome=0;
   let houseRaw=0, loanInt=0, houseIncome=0, houseLossCapped=0;
   let businessIncome=0;
@@ -1690,7 +1514,6 @@ function computeForRegime(isNew) {
   let stcg111aPreJuly=0, ltcg112aPreJuly=0, ltcgOtherPreJuly=0;
   let ltcg112aPreJulyExemptAmt=0;
   let otherIncome=0, winnings=0;
-  // B/F Capital Losses — Issue 1 fix: new inputs read here
   let bf_stcl=0, bf_ltcl=0;
 
   if (isInd) {
@@ -1716,7 +1539,6 @@ function computeForRegime(isNew) {
     }
     otherIncome  = v('otherIncome');
     winnings     = v('winningsIncome');
-    // Issue 1 fix: read B/F carry-forward losses (always positive from user)
     bf_stcl      = Math.max(0, v('bf_stcl'));
     bf_ltcl      = Math.max(0, v('bf_ltcl'));
 
@@ -1727,7 +1549,6 @@ function computeForRegime(isNew) {
     ltcg112a     = v('co_ltcg112a');
     ltcgOther    = v('co_ltcgOther');
     otherIncome  = v('co_otherIncome');
-    // Sync book profit to MAT field
     const bp = v('co_bookProfit');
     const matEl = document.getElementById('matBookProfit');
     if (matEl && bp) matEl.value = bp;
@@ -1756,7 +1577,6 @@ function computeForRegime(isNew) {
   const normalIncome = salaryIncome + Math.max(0, houseIncome) + businessIncome + stcgOther + otherIncome;
   const normalAfterLoss = Math.max(0, normalIncome + houseLossCapped);
 
-  // Deductions (only individuals, not companies/firms/coop/local)
   let totalDeductions = 0;
   if (isInd) {
     const ded80ccd2 = v('ded80ccd2');
@@ -1781,7 +1601,6 @@ function computeForRegime(isNew) {
     totalSurcharge = flatRes.surcharge;
     slabResult = { tax: flatRes.baseTax, breakup: [{ from:0, to:normalTaxable, rate:ac.flatRate, amount:normalTaxable, tax:flatRes.baseTax }] };
 
-    // Special rate taxes for company/firm
     const taxSTCG111A = stcg111a * c.stcg111aRate;
     const taxLTCG112A = Math.max(0, ltcg112a - c.ltcg112aExempt) * c.ltcg112aRate;
     const taxLTCGOther= ltcgOther * c.ltcgOtherRate;
@@ -1815,7 +1634,6 @@ function computeForRegime(isNew) {
   }
 
   if (isCoop) {
-    // Co-operative society slabs
     slabResult = calcSlabTax(normalTaxable, COOP_SLABS);
     normalTax  = slabResult.tax;
     const surcharge = normalTaxable > 1e7 ? normalTax * 0.12 : 0;
@@ -1846,22 +1664,12 @@ function computeForRegime(isNew) {
   const slabs = isNew ? c.newSlabs : getOldSlabs();
   slabResult = calcSlabTax(normalTaxable, slabs);
   normalTax  = slabResult.tax;
+  // (Rebate u/s 87A is applied further below, after total income is known.)
 
-  if (isResident) {
-    const rebateCfg = isNew ? c.rebateNew : c.rebateOld;
-    if (normalTaxable <= rebateCfg.limit) {
-      rebate87a = Math.min(normalTax, rebateCfg.max);
-    }
-  }
-  normalTax = Math.max(0, normalTax - rebate87a);
-
-  // ── Issue 2 fix: Guard negative CG inputs — user shouldn't enter negative here ──
-  // Capture raw (possibly negative) values first so we can report current-year losses as C/F notes.
   const raw_stcg111a = stcg111a;
   const raw_stcgOther = stcgOther;
   const raw_ltcg112a  = ltcg112a;
   const raw_ltcgOther = ltcgOther;
-  // Current-year STCL = sum of all negative CG fields (absolute value = loss to c/f next year)
   const cy_stcl = Math.max(0, -raw_stcg111a) + Math.max(0, -raw_stcgOther);
   const cy_ltcl = Math.max(0, -raw_ltcg112a) + Math.max(0, -raw_ltcgOther);
   stcg111a  = Math.max(0, stcg111a);
@@ -1874,25 +1682,16 @@ function computeForRegime(isNew) {
     ltcgOtherPreJuly = Math.max(0, ltcgOtherPreJuly);
   }
 
-  // ── Issue 1 fix: B/F Loss Set-off u/s 74 ──
-  // Rule: STCL c/f can be set off against ANY capital gain (STCG or LTCG).
-  //       LTCL c/f can ONLY be set off against LTCG.
-  // We apply set-off in the most tax-efficient order:
-  //   Step 1: Use B/F STCL against LTCG 112A first (highest-rate savings), then LTCG Other, then STCG 111A.
-  //   Step 2: Use B/F LTCL against remaining LTCG 112A, then LTCG Other.
-  // Gains are floored at 0 — losses cannot create negative taxable income under this head.
+  // B/F Loss Set-off u/s 74
   let stcl_remaining = bf_stcl;
   let ltcl_remaining = bf_ltcl;
 
-  // STCL set-off: absorb into LTCG 112A first (reduces special-rate tax)
   const stcl_vs_ltcg112a = Math.min(stcl_remaining, ltcg112a);
   ltcg112a      -= stcl_vs_ltcg112a;
   stcl_remaining -= stcl_vs_ltcg112a;
-  // Then into LTCG Other
   const stcl_vs_ltcgOther = Math.min(stcl_remaining, ltcgOther);
   ltcgOther      -= stcl_vs_ltcgOther;
   stcl_remaining  -= stcl_vs_ltcgOther;
-  // Then into LTCG Other (Pre-July if transitional)
   if (isTrans) {
     const stcl_vs_ltcgOtherPJ = Math.min(stcl_remaining, ltcgOtherPreJuly);
     ltcgOtherPreJuly -= stcl_vs_ltcgOtherPJ;
@@ -1901,12 +1700,10 @@ function computeForRegime(isNew) {
     ltcg112aPreJuly -= stcl_vs_ltcg112aPJ;
     stcl_remaining  -= stcl_vs_ltcg112aPJ;
   }
-  // Finally into STCG 111A
   const stcl_vs_stcg111a = Math.min(stcl_remaining, stcg111a);
   stcg111a       -= stcl_vs_stcg111a;
   stcl_remaining  -= stcl_vs_stcg111a;
 
-  // LTCL set-off: only against LTCG
   const ltcl_vs_ltcg112a = Math.min(ltcl_remaining, ltcg112a);
   ltcg112a       -= ltcl_vs_ltcg112a;
   ltcl_remaining  -= ltcl_vs_ltcg112a;
@@ -1921,10 +1718,9 @@ function computeForRegime(isNew) {
     ltcg112aPreJuly -= ltcl_vs_ltcg112aPJ;
     ltcl_remaining  -= ltcl_vs_ltcg112aPJ;
   }
-  // Store how much B/F loss was actually utilised and remaining c/f
   const bf_stcl_utilised = bf_stcl - stcl_remaining;
   const bf_ltcl_utilised = bf_ltcl - ltcl_remaining;
-  const bf_stcl_cf = stcl_remaining;   // still to be carried forward
+  const bf_stcl_cf = stcl_remaining;
   const bf_ltcl_cf = ltcl_remaining;
 
   const taxSTCG111A = Math.max(0, stcg111a) * c.stcg111aRate;
@@ -1945,12 +1741,24 @@ function computeForRegime(isNew) {
   const totalIncome = normalTaxable + stcg111a + stcg111aPreJuly + ltcg112a + ltcg112aPreJuly +
                       ltcgOther + ltcgOtherPreJuly + winnings;
 
+  // ── Rebate u/s 87A — resident INDIVIDUALS only; eligibility on TOTAL income;
+  //    allowed only against tax on normal (slab) income. New regime: marginal relief
+  //    so that tax on normal income never exceeds the income above the rebate limit.
+  if (isResident && t.indexOf('individual') === 0) {
+    const rebateCfg = isNew ? c.rebateNew : c.rebateOld;
+    if (totalIncome <= rebateCfg.limit) {
+      rebate87a = Math.min(normalTax, rebateCfg.max);
+    } else if (isNew) {
+      const excessOverLimit = totalIncome - rebateCfg.limit;
+      if (normalTax > excessOverLimit) rebate87a = normalTax - excessOverLimit;
+    }
+  }
+  normalTax = Math.max(0, normalTax - rebate87a);
+
   surchargeNormal  = calcSurcharge(normalTax, totalIncome, isNew);
   surchargeSpecial = calcSurchargeCapped(totalSpecialTax, totalIncome);
   totalSurcharge   = surchargeNormal + surchargeSpecial;
 
-  // Marginal relief: proper formula — if tax+surcharge exceeds tax-at-threshold + excess income
-  // Note: 'slabs' is already declared above via const slabs = isNew ? c.newSlabs : getOldSlabs()
   const mrResult = calcMarginalRelief(normalTax, totalSpecialTax, totalIncome, totalSurcharge, slabs, isNew, normalTaxable);
   const marginalRelief = mrResult.relief;
   const marginalReliefDetail = mrResult.detail;
@@ -1998,7 +1806,6 @@ function renderResult(r) {
   const ac = r.ac;
   let h = '';
 
-  // Assessee badge
   h += `<div class="assessee-badge">👤 ${ac.label || ''}</div>`;
 
   h += row('Gross Salary', fmt(r.grossSalary));
@@ -2010,7 +1817,6 @@ function renderResult(r) {
   if (r.houseLossCapped < 0) h += row('Loss set-off (max ₹2L)', fmt(r.houseLossCapped), 'sub');
   h += row('Business Income (Head 3)', fmt(r.businessIncome));
 
-  // Determine whether any CG or BF loss exists
   const _hasCG = r.stcg111a || r.stcgOther || r.ltcg112a || r.ltcgOther ||
                  r.stcg111aPreJuly || r.ltcg112aPreJuly || r.ltcgOtherPreJuly ||
                  r.bf_stcl || r.bf_ltcl;
@@ -2028,21 +1834,19 @@ function renderResult(r) {
   if (r.stcgOther) h += row('STCG — Other (slab rate)', fmt(r.stcgOther), 'sub');
   if (r.ltcg112a) h += row((r.isTrans?'LTCG 112A post-July':'LTCG u/s 112A')+' (exempt ₹'+(c.ltcg112aExempt/100000)+'L)', fmt(r.ltcg112a), 'sub');
   if (r.ltcgOther) h += row((r.isTrans?'LTCG Other post-July':'LTCG — Other')+' @ '+c.ltcgOtherLabel, fmt(r.ltcgOther), 'sub');
-  // B/F loss set-off display rows
   if (r.bf_stcl_utilised > 0) h += row('Less: B/F STCL set off u/s 74', fmt(-r.bf_stcl_utilised), 'sub');
   if (r.bf_ltcl_utilised > 0) h += row('Less: B/F LTCL set off u/s 74', fmt(-r.bf_ltcl_utilised), 'sub');
 
-  // ── C/F note box: remaining B/F loss not absorbed + current-year fresh loss ──
   {
     const cfNotes = [];
     if (r.bf_stcl_cf > 0)
-      cfNotes.push('Unadjusted B/F Short-Term Capital Loss of <strong>₹' + fmt(r.bf_stcl_cf) + '</strong> is still available to carry forward to the next year (can be set off against any capital gain).');
+      cfNotes.push('Unadjusted B/F Short-Term Capital Loss of <strong>' + fmt(r.bf_stcl_cf) + '</strong> is still available to carry forward to the next year (can be set off against any capital gain).');
     if (r.bf_ltcl_cf > 0)
-      cfNotes.push('Unadjusted B/F Long-Term Capital Loss of <strong>₹' + fmt(r.bf_ltcl_cf) + '</strong> is still available to carry forward to the next year (can only be set off against LTCG).');
+      cfNotes.push('Unadjusted B/F Long-Term Capital Loss of <strong>' + fmt(r.bf_ltcl_cf) + '</strong> is still available to carry forward to the next year (can only be set off against LTCG).');
     if (r.cy_stcl > 0)
-      cfNotes.push('Current-year Short-Term Capital Loss of <strong>₹' + fmt(r.cy_stcl) + '</strong> will be carried forward to the next assessment year and can be set off against any capital gain (u/s 74). It can be carried forward for up to <strong>8 assessment years</strong>.');
+      cfNotes.push('Current-year Short-Term Capital Loss of <strong>' + fmt(r.cy_stcl) + '</strong> will be carried forward and can be set off against any capital gain (u/s 74), for up to <strong>8 years</strong>.');
     if (r.cy_ltcl > 0)
-      cfNotes.push('Current-year Long-Term Capital Loss of <strong>₹' + fmt(r.cy_ltcl) + '</strong> will be carried forward to the next assessment year and can only be set off against Long-Term Capital Gains (u/s 74). It can be carried forward for up to <strong>8 assessment years</strong>.');
+      cfNotes.push('Current-year Long-Term Capital Loss of <strong>' + fmt(r.cy_ltcl) + '</strong> will be carried forward and can only be set off against Long-Term Capital Gains (u/s 74), for up to <strong>8 years</strong>.');
     if (cfNotes.length > 0) {
       h += '<div style="margin:10px 0 4px;padding:11px 14px;background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:9px;font-size:12px;line-height:1.75;color:#92400E">'
          + '<div style="font-weight:700;margin-bottom:6px;font-size:12px">📌 Capital Loss Carry-Forward Note</div>'
@@ -2065,7 +1869,7 @@ function renderResult(r) {
     h += row('Tax @ '+(r.flatRate*100)+'% (flat)', fmt(r.normalTax));
   } else {
     h += row('Tax on Normal Income (slab)', fmt(r.normalTax));
-    if (r.rebate87a > 0) h += row('Less: Rebate u/s 87A', fmt(-r.rebate87a), 'sub');
+    if (r.rebate87a > 0) h += row('Less: Rebate u/s 87A' + (r.normalTaxAfterRebate > 0 && r.isNew ? ' (incl. marginal relief)' : ''), fmt(-r.rebate87a), 'sub');
     h += row('Tax after Rebate', fmt(r.normalTaxAfterRebate));
   }
 
@@ -2086,36 +1890,34 @@ function renderResult(r) {
   h += row('Health & Education Cess @ 4%', fmt(r.cess));
   h += row('Total Tax Liability', fmt(r.totalTax), 'total');
 
-  // Detailed explanation section
   const _baseTax = (r.normalTaxAfterRebate||0) + (r.totalSpecialTax||0);
   const _surchargeGross = (r.surchargeNormal||0) + (r.surchargeSpecial||0);
   const _mrAmt = r.marginalRelief||0;
   const _mrd = r.marginalReliefDetail||{};
   h += `<div style="margin-top:12px">
     <button onclick="var d=this.nextElementSibling;d.style.display=d.style.display==='none'?'block':'none';this.textContent=d.style.display==='block'?'▼ Hide Details':'▶ Show Detailed Explanation'"
-      style="background:none;border:1px solid var(--brand);color:var(--brand);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;width:100%">▶ Show Detailed Explanation</button>
-    <div style="display:none;background:#F0F9FF;border-radius:8px;padding:12px;margin-top:6px;font-size:12px;line-height:1.8">
+      style="background:none;border:1px solid var(--brand-d);color:var(--brand-d);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;width:100%">▶ Show Detailed Explanation</button>
+    <div style="display:none;background:var(--brand-l);border-radius:8px;padding:12px;margin-top:6px;font-size:12px;line-height:1.8">
       <b>📊 Step-by-step Tax Computation</b><br><br>
       <b>1. Income &amp; Base Tax</b><br>
-      &nbsp;• Normal Taxable Income: ₹${fmt(r.normalTaxable||0)}<br>
-      &nbsp;• Gross Total Income (GTI): ₹${fmt(r.totalIncome||0)}<br>
-      &nbsp;• Normal slab tax: ₹${fmt(r.normalTaxAfterRebate||0)}${r.rebate87a ? ' (after 87A rebate)' : ''}<br>
-      ${(r.totalSpecialTax||0) > 0 ? `&nbsp;• Capital gains tax (special rate): ₹${fmt(r.totalSpecialTax)}<br>` : ''}
-      &nbsp;• <b>Total base tax: ₹${fmt(_baseTax)}</b><br><br>
+      &nbsp;• Normal Taxable Income: ${fmt(r.normalTaxable||0)}<br>
+      &nbsp;• Total Income: ${fmt(r.totalIncome||0)}<br>
+      &nbsp;• Normal slab tax: ${fmt(r.normalTaxAfterRebate||0)}${r.rebate87a ? ' (after 87A rebate)' : ''}<br>
+      ${(r.totalSpecialTax||0) > 0 ? `&nbsp;• Capital gains tax (special rate): ${fmt(r.totalSpecialTax)}<br>` : ''}
+      &nbsp;• <b>Total base tax: ${fmt(_baseTax)}</b><br><br>
       <b>2. Surcharge</b><br>
-      &nbsp;• GTI ₹${fmt(r.totalIncome||0)} → surcharge bracket: ${(r.totalIncome||0)>50000000?'> ₹5Cr':(r.totalIncome||0)>20000000?'> ₹2Cr':(r.totalIncome||0)>10000000?'> ₹1Cr':(r.totalIncome||0)>5000000?'> ₹50L':'≤ ₹50L (Nil)'}<br>
-      &nbsp;• Gross surcharge: ₹${fmt(_surchargeGross)}<br>
+      &nbsp;• Total income ${fmt(r.totalIncome||0)} → surcharge bracket: ${(r.totalIncome||0)>50000000?'> ₹5Cr':(r.totalIncome||0)>20000000?'> ₹2Cr':(r.totalIncome||0)>10000000?'> ₹1Cr':(r.totalIncome||0)>5000000?'> ₹50L':'≤ ₹50L (Nil)'}<br>
+      &nbsp;• Gross surcharge: ${fmt(_surchargeGross)}<br>
       ${_mrAmt > 0 ?
-        `&nbsp;• <span style="color:#059669"><b>Marginal Relief applies! ₹${fmt(_mrAmt)}</b></span><br>
-      &nbsp;&nbsp;&nbsp;Actual tax+surcharge (₹${fmt(_mrd.actualWithSurcharge||0)}) &gt; Max allowed (₹${fmt(_mrd.maxAllowed||0)}) by ₹${fmt(_mrAmt)}<br>
-      &nbsp;&nbsp;&nbsp;Max allowed = Tax at ₹${fmt(_mrd.threshold||0)} threshold (₹${fmt((_mrd.taxAtTh||0)+(_mrd.surchargeAtTh||0))}) + Excess ₹${fmt(_mrd.excess||0)}`
+        `&nbsp;• <span style="color:#059669"><b>Marginal Relief applies! ${fmt(_mrAmt)}</b></span><br>
+      &nbsp;&nbsp;&nbsp;Actual tax+surcharge (${fmt(_mrd.actualWithSurcharge||0)}) &gt; Max allowed (${fmt(_mrd.maxAllowed||0)}) by ${fmt(_mrAmt)}<br>
+      &nbsp;&nbsp;&nbsp;Max allowed = Tax at ${fmt(_mrd.threshold||0)} threshold (${fmt((_mrd.taxAtTh||0)+(_mrd.surchargeAtTh||0))}) + Excess ${fmt(_mrd.excess||0)}`
         :
-        `&nbsp;• Marginal Relief: <b>₹0 — not applicable</b><br>
-      &nbsp;&nbsp;&nbsp;(Excess income above threshold >> surcharge amount)`}<br>
-      &nbsp;• <b>Net surcharge: ₹${fmt(r.totalSurcharge||0)}</b><br><br>
+        `&nbsp;• Marginal Relief on surcharge: <b>₹0 — not applicable</b>`}<br>
+      &nbsp;• <b>Net surcharge: ${fmt(r.totalSurcharge||0)}</b><br><br>
       <b>3. Health &amp; Education Cess @ 4%</b><br>
-      &nbsp;• 4% × ₹${fmt(_baseTax + (r.totalSurcharge||0))} = <b>₹${fmt(r.cess||0)}</b><br><br>
-      <b>4. Total Tax Liability = ₹${fmt(r.totalTax||0)}</b>
+      &nbsp;• 4% × ${fmt(_baseTax + (r.totalSurcharge||0))} = <b>${fmt(r.cess||0)}</b><br><br>
+      <b>4. Total Tax Liability = ${fmt(r.totalTax||0)}</b>
     </div>
   </div>`;
 
@@ -2163,9 +1965,9 @@ function renderMatAmtResult(result) {
     document.getElementById('matAmtResTitle').textContent = 'MAT Summary u/s 115JB';
     let h = '';
     h += `<div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-      <div style="flex:1;min-width:120px;padding:12px;background:#EFF6FF;border-radius:10px;text-align:center">
+      <div style="flex:1;min-width:120px;padding:12px;background:var(--brand-l);border-radius:10px;text-align:center">
         <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Normal Tax</div>
-        <div style="font-size:16px;font-weight:800;color:var(--brand)">${fmt(normalTax)}</div>
+        <div style="font-size:16px;font-weight:800;color:var(--brand-dk)">${fmt(normalTax)}</div>
       </div>
       <div style="flex:1;min-width:120px;padding:12px;background:#FEF3C7;border-radius:10px;text-align:center">
         <div style="font-size:11px;color:var(--muted);margin-bottom:4px">MAT</div>
@@ -2207,7 +2009,7 @@ function calculateTax() {
 
     document.getElementById('singleResult').style.display = 'none';
     document.getElementById('compareResult').style.display = 'block';
-    document.getElementById('compareYearLabel').textContent = c.label + (c.isFuture ? ' (Estimated)' : '');
+    document.getElementById('compareYearLabel').textContent = c.label;
 
     const diff = Math.abs(rNew.totalTax - rOld.totalTax);
     const winner = rNew.totalTax <= rOld.totalTax ? 'New Regime' : 'Old Regime';
@@ -2227,7 +2029,7 @@ function calculateTax() {
     document.getElementById('newRegimeDetail').innerHTML = renderResult(rNew);
     document.getElementById('oldRegimeDetail').innerHTML = renderResult(rOld);
 
-    document.getElementById('slabRegimeLabel').textContent = 'Tax Year ' + c.ayLabel.replace('AY ','');
+    document.getElementById('slabRegimeLabel').textContent = c.label;
     document.getElementById('slabBody').innerHTML =
       '<h3 style="font-size:13px;font-weight:700;margin-bottom:8px">🆕 New Regime Slabs</h3>' +
       renderSlabs(rNew) +
@@ -2235,10 +2037,8 @@ function calculateTax() {
       '<h3 style="font-size:13px;font-weight:700;margin-bottom:8px">📜 Old Regime Slabs</h3>' +
       renderSlabs(rOld);
 
-    // Regime bar chart
     setTimeout(() => renderRegimeBarChart(rNew, rOld), 400);
 
-    // Advance tax for 2026-27
     renderAdvanceTaxSchedule(rNew.totalTax, rNew.tdsPaid, rNew.tcsPaid);
     renderMatAmtResult(rNew);
   } else {
@@ -2255,13 +2055,12 @@ function calculateTax() {
 
     document.getElementById('resultTitle').textContent = 'Tax Computation — ' + label;
     document.getElementById('resultSubtitle').textContent =
-      (result.name ? result.name + ' · ' : '') + c.label + (c.isFuture ? ' (Estimated)' : '');
+      (result.name ? result.name + ' · ' : '') + c.label;
 
     document.getElementById('resultBody').innerHTML = renderResult(result);
-    document.getElementById('slabRegimeLabel').textContent = (isCo ? 'Company' : isFirm ? 'Firm/LLP' : (isNew ? 'New Regime' : 'Old Regime')) + ' · Tax Year ' + c.ayLabel.replace('AY ','');
+    document.getElementById('slabRegimeLabel').textContent = (isCo ? 'Company' : isFirm ? 'Firm/LLP' : (isNew ? 'New Regime' : 'Old Regime')) + ' · ' + c.label;
     document.getElementById('slabBody').innerHTML = renderSlabs(result);
 
-    // Advance tax for 2026-27
     renderAdvanceTaxSchedule(result.totalTax, result.tdsPaid, result.tcsPaid);
     renderMatAmtResult(result);
   }
@@ -2290,7 +2089,6 @@ function resetForm() {
     else i.value = '';
   });
   document.getElementById('assesseeName').value = '';
-  // Reset assessee buttons
   document.querySelectorAll('.at-btn').forEach(b => b.classList.remove('active'));
   const firstBtn = document.querySelector('.at-btn[data-val="individual_below60"]');
   if (firstBtn) firstBtn.classList.add('active');
@@ -2322,7 +2120,6 @@ onAssesseeTypeChange();
    ANIMATION ENGINE
    ═══════════════════════════════════════════ */
 
-/* ── 1. Scroll reveal ── */
 function initReveal() {
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
@@ -2331,12 +2128,10 @@ function initReveal() {
 }
 initReveal();
 
-/* ── 2. Nav scroll shadow ── */
 window.addEventListener('scroll', () => {
   document.querySelector('nav').classList.toggle('scrolled', window.scrollY > 10);
 });
 
-/* ── 3. Progress bar ── */
 function showProgress() {
   const bar = document.getElementById('calcProgress');
   bar.style.width = '0';
@@ -2353,7 +2148,6 @@ function finishProgress() {
   setTimeout(() => { bar.style.width = '0'; bar.style.transition = 'none'; }, 400);
 }
 
-/* ── 4. Button ripple ── */
 function addRipple(btn, e) {
   const rect = btn.getBoundingClientRect();
   const size = Math.max(rect.width, rect.height) * 2;
@@ -2364,7 +2158,6 @@ function addRipple(btn, e) {
   r.addEventListener('animationend', () => r.remove());
 }
 
-/* ── 5. Number counter ── */
 function animateCounter(el, target, prefix, suffix, duration) {
   const start = performance.now();
   const startVal = 0;
@@ -2390,11 +2183,7 @@ function animateAllCounters() {
   });
 }
 
-/* ── 6. Donut chart ── */
-const CIRC = 2 * Math.PI * 54; // 339.3
-const DONUT_COLORS = ['#2563EB', '#F59E0B', '#10B981', '#EF4444'];
-const DONUT_LABELS = ['Base Tax', 'Surcharge', 'Cess', 'Special Rate Tax'];
-const DONUT_IDS    = ['donut-base', 'donut-surcharge', 'donut-cess', 'donut-special'];
+const CIRC = 2 * Math.PI * 54;
 
 function renderDonutChart(baseTax, surcharge, cess, specialTax) {
   const wrap = document.getElementById('taxChartWrap');
@@ -2402,20 +2191,15 @@ function renderDonutChart(baseTax, surcharge, cess, specialTax) {
   if (total <= 0) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
 
-  const values = [baseTax, surcharge, cess, specialTax];
   document.getElementById('donut-center-val').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
 
-  // Build SVG segments — need 4 circles layered with correct dashoffset
-  // Remove old special segment if exists
   const oldSpecial = document.getElementById('donut-special');
   if (oldSpecial) oldSpecial.remove();
 
-  let offsetDeg = 0; // starts at top (adjusted by -85° in CSS)
   const ids = ['donut-base', 'donut-surcharge', 'donut-cess'];
-  const colors = ['#2563EB', '#F59E0B', '#10B981'];
+  const colors = ['#0F766E', '#F59E0B', '#10B981'];
   const mainVals = [baseTax, surcharge, cess];
 
-  // Also add special if needed
   if (specialTax > 0) {
     const svg = document.querySelector('.donut-svg');
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -2431,7 +2215,7 @@ function renderDonutChart(baseTax, surcharge, cess, specialTax) {
     ids.push('donut-special'); colors.push('#EF4444'); mainVals.push(specialTax);
   }
 
-  let cumOffset = CIRC * 0.25; // start at top
+  let cumOffset = CIRC * 0.25;
   ids.forEach((id, i) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -2439,7 +2223,6 @@ function renderDonutChart(baseTax, surcharge, cess, specialTax) {
     const dash = pct * CIRC;
     const gap  = CIRC - dash;
     el.setAttribute('stroke', colors[i]);
-    // Animate after paint
     setTimeout(() => {
       el.style.strokeDasharray = `${dash} ${gap}`;
       el.style.strokeDashoffset = cumOffset;
@@ -2447,7 +2230,6 @@ function renderDonutChart(baseTax, surcharge, cess, specialTax) {
     cumOffset -= dash;
   });
 
-  // Legend
   const legend = document.getElementById('donutLegend');
   const allLabels = ['Base Tax', 'Surcharge', 'Cess', 'Special Rate'];
   legend.innerHTML = ids.map((id, i) => {
@@ -2461,19 +2243,14 @@ function renderDonutChart(baseTax, surcharge, cess, specialTax) {
   }).join('');
 }
 
-/* ── 7. Regime bar chart ── */
 function renderRegimeBarChart(rNew, rOld) {
-  const wrap = document.getElementById('regimeChartWrap');
   const chart = document.getElementById('regimeBarChart');
-  const maxVal = Math.max(rNew.totalTax, rOld.totalTax, 1);
-
   const rows = [
     { label: 'Taxable Income', nv: rNew.normalTaxable, ov: rOld.normalTaxable },
     { label: 'Base Tax', nv: rNew.normalTaxAfterRebate, ov: rOld.normalTaxAfterRebate },
     { label: 'Total Tax', nv: rNew.totalTax, ov: rOld.totalTax },
     { label: 'Net Payable', nv: Math.max(0,rNew.netPayable), ov: Math.max(0,rOld.netPayable) },
   ];
-
   const maxAll = Math.max(...rows.map(r => Math.max(r.nv, r.ov)), 1);
 
   chart.innerHTML = rows.map(r => {
@@ -2483,13 +2260,13 @@ function renderRegimeBarChart(rNew, rOld) {
     return `<div style="margin-bottom:14px">
       <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">${r.label}</div>
       <div class="bar-row">
-        <div class="bar-label" style="color:#2563EB;font-size:10px">🆕 New</div>
+        <div class="bar-label" style="color:#0F766E;font-size:10px">🆕 New</div>
         <div class="bar-track">
-          <div class="bar-fill" style="background:${nWinner?'#2563EB':'#93C5FD'}" data-pct="${nPct}">
+          <div class="bar-fill" style="background:${nWinner?'#0F766E':'#5EEAD4'}" data-pct="${nPct}">
             <span>₹${Math.round(r.nv/1000)}K</span>
           </div>
         </div>
-        <div class="bar-val" style="color:${nWinner?'#2563EB':'var(--muted)'}">₹${Math.round(r.nv).toLocaleString('en-IN')}</div>
+        <div class="bar-val" style="color:${nWinner?'#0F766E':'var(--muted)'}">₹${Math.round(r.nv).toLocaleString('en-IN')}</div>
       </div>
       <div class="bar-row" style="margin-top:4px">
         <div class="bar-label" style="color:#F59E0B;font-size:10px">📜 Old</div>
@@ -2503,7 +2280,6 @@ function renderRegimeBarChart(rNew, rOld) {
     </div>`;
   }).join('');
 
-  // Animate bars after DOM paint
   requestAnimationFrame(() => {
     setTimeout(() => {
       document.querySelectorAll('.bar-fill').forEach(bar => {
@@ -2513,9 +2289,8 @@ function renderRegimeBarChart(rNew, rOld) {
   });
 }
 
-/* ── 8. Confetti burst ── */
 function fireConfetti() {
-  const colors = ['#2563EB','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899'];
+  const colors = ['#0F766E','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899'];
   for (let i = 0; i < 60; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
@@ -2534,39 +2309,23 @@ function fireConfetti() {
   }
 }
 
-/* ── Override calculateTax to wire animations ── */
+/* ── Wire animations around calculateTax ── */
 const _origCalc = calculateTax;
 calculateTax = function(e) {
   const btn = document.getElementById('calcBtn');
-
-  // Ripple
   if (e && btn) addRipple(btn, e);
-
-  // Spinner
   if (btn) btn.classList.add('loading');
-
-  // Progress bar
   showProgress();
-
-  // Small delay to show spinner, then compute
   setTimeout(() => {
     _origCalc();
     if (btn) btn.classList.remove('loading');
     finishProgress();
-
-    // Counter animation
     setTimeout(animateAllCounters, 200);
-
-    // Add reveal to result cards
     document.querySelectorAll('#resultPanel .card, #resultPanel > div').forEach((el, i) => {
       el.classList.add('reveal');
       el.style.transitionDelay = (i * 0.07) + 's';
       setTimeout(() => el.classList.add('visible'), 50 + i * 70);
     });
-
-    // Wire up donut chart from result data
-    // (called from calculateTax internals via hook below)
-
   }, 380);
 };
 
@@ -2574,15 +2333,12 @@ calculateTax = function(e) {
 const _origRenderResult = renderResult;
 renderResult = function(r) {
   const html = _origRenderResult(r);
-  // Schedule donut render
   setTimeout(() => {
     const baseTax = r.normalTaxAfterRebate || r.normalTax || 0;
     const surcharge = r.totalSurcharge || 0;
     const cess = r.cess || 0;
     const special = r.totalSpecialTax || 0;
     renderDonutChart(baseTax, surcharge, cess, special);
-
-    // Confetti if zero tax
     if ((r.totalTax || 0) === 0 || (r.netPayable || 0) <= 0) {
       fireConfetti();
     }
@@ -2590,40 +2346,23 @@ renderResult = function(r) {
   return html;
 };
 
-/* Hook into calculateTax for regime bar chart */
-const _origCmpRow = cmpRow;
-let _lastRNew = null, _lastROld = null;
-const _origCalcTax2 = calculateTax;
-// Patch the compare path via renderResult hook on compare
-const _origCalcTaxFinal = calculateTax;
 calculateTax = (function(prev) {
   return function(e) {
     prev(e);
-    // Regime bar chart rendered after compute
     setTimeout(() => {
       if (document.getElementById('compareResult').style.display !== 'none') {
-        // bar chart data is set by calculateTax — read from compare table
-        const rows = document.querySelectorAll('#compareBody tr');
-        if (rows.length >= 3) {
-          // parse from DOM (simpler than re-running compute)
-          document.getElementById('regimeChartWrap').style.display = 'block';
-        }
+        document.getElementById('regimeChartWrap').style.display = 'block';
       }
     }, 500);
   };
 })(calculateTax);
-
-/* Store last comparison data for bar chart */
-const _origCalculateTaxInner = window.calculateTax;
-
 </script>
-<a href="https://wa.me/918427651580" target="_blank" class="wa-float" title="WhatsApp Support"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <button class="help-btn" onclick="openHelp()" title="How to use this tool">?</button>
 <div class="help-overlay" id="helpOverlay">
   <div class="help-modal">
     <div class="help-modal-head"><h3>How to Use — Income Tax Calculator</h3><button class="help-close" onclick="closeHelp()">&#10005;</button></div>
-    <div class="help-modal-body"><div class="help-step"><div class="help-step-num">1</div><div class="help-step-body"><h4>Select Year</h4><p>Choose the Assessment Year and assessee type (Individual, HUF, Firm, Company, etc.).</p></div></div><div class="help-step"><div class="help-step-num">2</div><div class="help-step-body"><h4>Enter Income</h4><p>Fill income under Salary, House Property, Business/Profession, Capital Gains, and Other Sources.</p></div></div><div class="help-step"><div class="help-step-num">3</div><div class="help-step-body"><h4>Add Deductions</h4><p>Enter 80C, 80D, HRA, and other deductions (applicable under old regime).</p></div></div><div class="help-step"><div class="help-step-num">4</div><div class="help-step-body"><h4>View Result</h4><p>Tax under old and new regime is compared automatically side by side.</p></div></div><div class="help-step"><div class="help-step-num">5</div><div class="help-step-body"><h4>Advance Tax</h4><p>Scroll down to see the quarterly advance tax schedule.</p></div></div><div class="help-tip">⚠️ For estimation only. Verify with the latest CBDT notifications and consult a CA for complex cases.</div></div>
+    <div class="help-modal-body"><div class="help-step"><div class="help-step-num">1</div><div class="help-step-body"><h4>Select Year</h4><p>Choose the year and assessee type (Individual, HUF, Firm, Company, etc.).</p></div></div><div class="help-step"><div class="help-step-num">2</div><div class="help-step-body"><h4>Enter Income</h4><p>Fill income under Salary, House Property, Business/Profession, Capital Gains, and Other Sources.</p></div></div><div class="help-step"><div class="help-step-num">3</div><div class="help-step-body"><h4>Add Deductions</h4><p>Enter 80C, 80D and other deductions (applicable under old regime).</p></div></div><div class="help-step"><div class="help-step-num">4</div><div class="help-step-body"><h4>View Result</h4><p>Choose Compare Both to see old and new regime side by side.</p></div></div><div class="help-step"><div class="help-step-num">5</div><div class="help-step-body"><h4>Advance Tax</h4><p>For Tax Year 2026-27, scroll down to see the advance tax schedule.</p></div></div><div class="help-tip">⚠️ For estimation only. Verify with the latest CBDT notifications and consult a CA for complex cases.</div></div>
   </div>
 </div>
 <script>function openHelp(){document.getElementById('helpOverlay').classList.add('open')}function closeHelp(){document.getElementById('helpOverlay').classList.remove('open')}document.getElementById('helpOverlay').addEventListener('click',function(e){if(e.target===this)closeHelp()})</script>
