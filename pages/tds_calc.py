@@ -1,6 +1,5 @@
-# Split out of app.py on 03-Dec-2026. Code moved unchanged.
-from pages.common import BASE_CSS
-
+# Split out of app.py on 03-Dec-2026. Redesigned 04-Dec-2026 (shared tool layout).
+from pages.common import BASE_CSS, TOOL_CSS, TOOL_NAV, TOOL_FOOTER
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -12,64 +11,44 @@ TDS_CALC_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>TDS / TCS Calculator (IT Act 2025) – CA Toolkit</title>
 
 <style>
-""" + BASE_CSS + """
-.nav-links{display:flex;gap:20px;list-style:none}
-.nav-links a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:500}
-.nav-links a:hover{color:var(--brand)}
-.hero{text-align:center;padding:32px 24px 16px;max-width:760px;margin:0 auto}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;background:#ECFDF5;color:#065F46;
-            border:1px solid #A7F3D0;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:12px}
-h1{font-size:clamp(20px,4vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.5px;margin-bottom:8px}
-h1 em{font-style:normal;color:var(--accent)}
-.hero p{font-size:13px;color:var(--muted);line-height:1.7;max-width:520px;margin:0 auto}
-.act-note{max-width:1100px;margin:0 auto;padding:0 24px 10px}
-.act-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 14px;
-         font-size:12px;color:#1e40af;display:flex;align-items:flex-start;gap:6px}
+""" + BASE_CSS + TOOL_CSS + r"""
 /* Toggle */
-.toggle-wrap{max-width:1100px;margin:0 auto;padding:0 24px 16px;display:flex;gap:10px}
-.toggle-btn{flex:1;padding:12px;border-radius:10px;border:2px solid var(--border);
-            font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+.toggle-wrap{display:flex;gap:8px;margin-bottom:14px}
+.toggle-btn{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border2);
+            font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
             background:var(--white);color:var(--muted);transition:all .2s}
-.toggle-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-.toggle-btn:hover:not(.active){border-color:var(--brand);color:var(--brand)}
-/* Layout */
-.main{max-width:1100px;margin:0 auto;padding:0 24px 48px;
-      display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
-@media(max-width:800px){.main{grid-template-columns:1fr}}
-.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);
-      box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
-.card:last-child{margin-bottom:0}
-.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-.card-head .icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
-.card-head h2{font-size:14px;font-weight:700}
-.card-head p{font-size:12px;color:var(--muted);margin-top:1px}
-.card-body{padding:16px}
+.toggle-btn.active{background:var(--brand-d);color:#fff;border-color:var(--brand-d)}
+.toggle-btn:hover:not(.active){border-color:var(--brand);color:var(--brand-d)}
+.act-box{background:var(--brand-l);border:1px solid var(--brand-m);border-radius:8px;padding:9px 12px;
+         font-size:11.5px;color:var(--brand-dk);line-height:1.6;margin-bottom:14px}
+/* Form */
 .field{margin-bottom:13px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
 .hint{font-size:11px;color:var(--muted);margin-top:3px}
-select,input[type=number],input[type=date]{width:100%;border:1.5px solid var(--border);border-radius:8px;
-  padding:8px 11px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);
+.sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+select,input[type=number],input[type=date]{width:100%;border:1.5px solid var(--border2);border-radius:8px;
+  padding:9px 11px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);
   transition:border-color .2s;outline:none}
 select:focus,input:focus{border-color:var(--brand)}
-.btn{width:100%;background:var(--brand);color:#fff;border:none;border-radius:8px;
-     padding:11px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
-.btn:hover{background:var(--brand-d)}
+.btn{width:100%;background:var(--brand-d);color:#fff;border:none;border-radius:10px;
+     padding:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--brand-dk)}
 /* Results */
 .result-section{display:none;margin-top:14px}
 .rboxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .rbox{border-radius:10px;padding:14px 16px}
-.rbox-main {background:#EFF6FF;border:1.5px solid #BFDBFE}
+.rbox-main {background:var(--brand-l);border:1.5px solid var(--brand-m)}
 .rbox-int  {background:#FFFBEB;border:1.5px solid #FDE68A}
-.rbox-total{background:#1D4ED8;border:1.5px solid #1D4ED8;grid-column:1/-1}
+.rbox-total{background:var(--brand-d);border:1.5px solid var(--brand-d);grid-column:1/-1}
 .rbox .val {font-size:22px;font-weight:800;margin-bottom:2px}
-.rbox .lbl {font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
-.rbox .sub {font-size:11px;margin-top:5px;opacity:.8}
-.rbox-main  .val{color:#1D4ED8}.rbox-main  .lbl{color:#1D4ED8}
-.rbox-int   .val{color:#92400E}.rbox-int   .lbl{color:#92400E}
+.rbox .lbl {font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.rbox .sub {font-size:11px;margin-top:5px;opacity:.85}
+.rbox-main  .val,.rbox-main .lbl{color:var(--brand-dk)}
+.rbox-int   .val,.rbox-int  .lbl{color:#92400E}
 .rbox-total .val{color:#fff;font-size:26px}
-.rbox-total .lbl{color:rgba(255,255,255,.75)}
-.rbox-total .sub{color:rgba(255,255,255,.8);font-size:12px}
+.rbox-total .lbl{color:rgba(255,255,255,.8)}
+.rbox-total .sub{color:rgba(255,255,255,.85);font-size:12px}
 .detail-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
 .detail-table td{padding:7px 2px;border-bottom:1px solid var(--border)}
 .detail-table tr:last-child td{border:none;font-weight:700;font-size:13px}
@@ -78,184 +57,147 @@ select:focus,input:focus{border-color:var(--brand)}
             padding:12px 14px;font-size:13px;color:#065F46;font-weight:600;margin-top:14px;text-align:center}
 .note-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;
           padding:10px 12px;font-size:11px;color:#92400E;margin-top:10px;line-height:1.6}
-.info-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;
-          padding:10px 12px;font-size:11px;color:#1e40af;margin-top:10px;line-height:1.6}
+.info-box{background:var(--brand-l);border:1px solid var(--brand-m);border-radius:8px;
+          padding:10px 12px;font-size:11px;color:var(--brand-dk);margin-top:10px;line-height:1.6}
 /* Rate tables */
 .rate-table{width:100%;border-collapse:collapse;font-size:11px}
 .rate-table th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
-               color:var(--muted);border-bottom:1.5px solid var(--border);padding:5px 6px}
-.rate-table td{padding:6px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+               color:var(--muted);border-bottom:1.5px solid var(--border);padding:7px 8px;background:var(--bg)}
+.rate-table td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
 .rate-table tr:last-child td{border:none}
 .rate-table tr:hover td{background:#F9FAFB}
-.code{background:#EFF6FF;color:var(--brand);font-size:10px;font-weight:700;
+.code{background:var(--brand-l);color:var(--brand-dk);font-size:10px;font-weight:700;
       padding:1px 5px;border-radius:4px;font-family:monospace;white-space:nowrap}
 .tcs-code{background:#F5F3FF;color:#5B21B6;font-size:10px;font-weight:700;
           padding:1px 5px;border-radius:4px;font-family:monospace;white-space:nowrap}
-footer{background:#0f1b2d;color:#9CA3AF;font-size:12px;padding:0}
-.ft-main{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:40px;padding:40px 48px;max-width:1200px;margin:0 auto}
-.ft-brand-name{color:#fff;font-size:18px;font-weight:800;margin-bottom:12px}
-.ft-brand-desc{font-size:12.5px;line-height:1.75;color:#9CA3AF;max-width:340px;text-align:justify}
-.ft-col-title{color:#fff;font-size:14px;font-weight:700;margin-bottom:14px}
-.ft-links{list-style:none;padding:0;margin:0}
-.ft-links li{margin-bottom:8px}
-.ft-links a{color:#9CA3AF;text-decoration:none;font-size:13px;transition:color .2s}
-.ft-links a:hover{color:#fff}
-.ft-contact-name{color:#fff;font-weight:700;font-size:13px;margin-bottom:6px}
-.ft-contact-addr{color:#9CA3AF;font-size:12px;line-height:1.7;margin-bottom:10px}
-.ft-contact-line{color:#9CA3AF;font-size:12px;margin-bottom:4px}
-.ft-socials{display:flex;gap:14px;margin-top:12px}
-.ft-socials a{color:#9CA3AF;transition:color .2s}
-.ft-socials a:hover{color:#fff}
-.ft-socials svg{width:20px;height:20px;fill:currentColor}
-.ft-bottom{background:#0a1422;border-top:1px solid #1e2d42;padding:12px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.ft-bottom-left{font-size:11px;color:#6B7280}
-.ft-bottom-right{font-size:11px;color:#6B7280}
-@media(max-width:768px){.ft-main{grid-template-columns:1fr;padding:28px 20px;gap:24px}.ft-bottom{padding:12px 20px;flex-direction:column;text-align:center}}
+@media(max-width:480px){.row2,.rboxes{grid-template-columns:1fr}}
 </style></head><body>
 
-<nav>
-  <a href="/" class="logo">CA<span class="logo-dot"></span><span>Toolkit</span></a>
-  
-  <div class="nav-right">
-    {% if username %}<div class="nav-user"><span class="nav-avatar">{{ username[0].upper() }}</span><strong>{{ username }}</strong></div><div class="nav-sep"></div>{% if is_admin %}<a href="/admin" class="nav-btn ghost">⚙ Admin</a>{% endif %}{% endif %}
-    <a href="/" class="nav-btn dash">⬅ Dashboard</a>
-    {% if username %}<a href="/logout" class="nav-link">Sign out</a>{% else %}<a href="/login" class="nav-btn">Sign In →</a>{% endif %}
-  </div>
-</nav>
+""" + TOOL_NAV + r"""
 
-<section class="hero">
-  <div class="hero-badge">🆓 Free · No Login Required</div>
-  <h1>TDS / TCS Calculator — <em>IT Act 2025</em></h1>
-  <p>Calculate TDS or TCS liability, late deposit interest and total payable amount as per new Section 393 / Section 394 of IT Act 2025.</p>
-</section>
+<header class="tk-head">
+  <span class="tk-badge free">Free · No login</span>
+  <h1 class="tk-title">TDS / TCS Calculator — <em>IT Act 2025</em></h1>
+  <p class="tk-sub">TDS or TCS amount, late-deposit interest and total payable under Section 393 / 394 of the Income-tax Act 2025 (w.e.f. 1 April 2026).</p>
+</header>
 
-<div class="act-note">
-  <div class="act-box">ℹ️ <span><strong>IT Act 2025 (w.e.f. 1 Apr 2026):</strong> TDS consolidated under Section 393 (non-salary) &amp; Section 392 (salary). TCS under Section 394. Numeric payment codes replace old section numbers in returns. Rates &amp; thresholds unchanged.</span></div>
-</div>
-
-<!-- TDS / TCS TOGGLE -->
-<div class="toggle-wrap">
-  <button class="toggle-btn active" id="btnTDS" onclick="switchMode('tds')">📑 TDS — Tax Deducted at Source</button>
-  <button class="toggle-btn" id="btnTCS" onclick="switchMode('tcs')">🧾 TCS — Tax Collected at Source</button>
-</div>
-
-<div class="main">
-  <!-- LEFT: INPUT -->
-  <div>
-    <div class="card">
-      <div class="card-head">
-        <div class="icon" style="background:#EFF6FF" id="formIcon">📑</div>
-        <div>
-          <h2 id="formTitle">TDS Calculator</h2>
-          <p id="formSub">IT Act 2025 · Tax Year 2026-27</p>
-        </div>
-      </div>
-      <div class="card-body">
-
-        <div class="field">
-          <label id="sectionLabel">Nature of Payment (TDS)</label>
-          <select id="mainSection" onchange="updateHint()">
-            <option value="">— Select Payment Type —</option>
-          </select>
-          <p class="hint" id="sectionHint">Select a payment type to see rate and threshold</p>
-        </div>
-
-        <div class="field">
-          <label id="amtLabel">Payment Amount (₹)</label>
-          <input type="number" id="paymentAmt" placeholder="e.g. 100000" min="0"/>
-          <p class="hint" id="amtHint">Gross payment amount before TDS deduction</p>
-        </div>
-
-        <hr style="border:none;border-top:1.5px dashed var(--border);margin:14px 0"/>
-        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px">Late Deposit Interest (Optional)</p>
-
-        <div class="row2">
-          <div class="field">
-            <label id="d1label">Date of Deduction</label>
-            <input type="date" id="deductionDate"/>
-            <p class="hint" id="d1hint">When TDS was deducted</p>
-          </div>
-          <div class="field">
-            <label>Date of Actual Deposit</label>
-            <input type="date" id="depositDate"/>
-            <p class="hint">When you paid the challan</p>
-          </div>
-        </div>
-
-        <button class="btn" id="calcBtn" onclick="calculate()">Calculate TDS &amp; Interest →</button>
-
-        <!-- RESULTS -->
-        <div class="result-section" id="resultSection">
-          <div class="ontime-box" id="ontimeBox" style="display:none"></div>
-          <div id="lateBoxes" style="display:none">
-            <div class="rboxes">
-              <div class="rbox rbox-main">
-                <div class="lbl" id="r-main-lbl">TDS Amount</div>
-                <div class="val" id="r-main"></div>
-                <div class="sub" id="r-main-sub"></div>
-              </div>
-              <div class="rbox rbox-int">
-                <div class="lbl">Interest u/s 201(1A)</div>
-                <div class="val" id="r-int"></div>
-                <div class="sub" id="r-int-sub"></div>
-              </div>
-              <div class="rbox rbox-total">
-                <div class="lbl">Total Amount Payable</div>
-                <div class="val" id="r-total"></div>
-                <div class="sub" id="r-total-sub"></div>
-              </div>
-            </div>
-            <table class="detail-table">
-              <tr><td id="d-amt-lbl">Payment Amount</td><td id="d-payment"></td></tr>
-              <tr><td>New Section (IT Act 2025)</td><td id="d-newsec"></td></tr>
-              <tr><td>Old Section (for reference)</td><td id="d-oldsec"></td></tr>
-              <tr><td>Payment Code</td><td id="d-code"></td></tr>
-              <tr><td id="d-rate-lbl">TDS Rate</td><td id="d-rate"></td></tr>
-              <tr><td id="d-tax-lbl">TDS Amount</td><td id="d-tds"></td></tr>
-              <tr><td id="d-date1-lbl">Date of Deduction</td><td id="d-ddate"></td></tr>
-              <tr><td>Due Date for Deposit</td><td id="d-due"></td></tr>
-              <tr><td>Actual Deposit Date</td><td id="d-adate"></td></tr>
-              <tr><td>Delay (months)</td><td id="d-months"></td></tr>
-              <tr><td>Interest Rate</td><td>1.5% per month</td></tr>
-              <tr><td>Interest Amount</td><td id="d-intamt"></td></tr>
-              <tr><td id="d-total-lbl" style="color:var(--brand)">Total Payable</td><td id="d-total" style="color:var(--brand)"></td></tr>
-            </table>
-            <div class="note-box">⚠ As per IT Act 2025, a fractional month is counted as a full month for interest calculation. Interest runs from date of deduction/collection to actual date of deposit.</div>
-          </div>
-          <div id="basicBox" style="display:none">
-            <div class="rboxes">
-              <div class="rbox rbox-main" style="grid-column:1/-1">
-                <div class="lbl" id="b-main-lbl">TDS Amount</div>
-                <div class="val" id="b-main"></div>
-                <div class="sub" id="b-sub"></div>
-              </div>
-            </div>
-            <table class="detail-table">
-              <tr><td id="b-amt-lbl">Payment Amount</td><td id="b-payment"></td></tr>
-              <tr><td>New Section (IT Act 2025)</td><td id="b-newsec"></td></tr>
-              <tr><td>Old Section (for reference)</td><td id="b-oldsec"></td></tr>
-              <tr><td>Payment Code</td><td id="b-code"></td></tr>
-              <tr><td id="b-rate-lbl">TDS Rate</td><td id="b-rate"></td></tr>
-              <tr><td id="b-tax-lbl">TDS Amount</td><td id="b-tds2"></td></tr>
-              <tr><td id="b-net-lbl">Net Payment to Payee</td><td id="b-net"></td></tr>
-            </table>
-            <div class="info-box">ℹ Enter deduction and deposit dates above to also calculate late deposit interest.</div>
-          </div>
-        </div>
-
+<main class="tk-main">
+  <!-- LEFT: CALCULATOR -->
+  <section class="tk-card">
+    <div class="tk-card-head">
+      <div>
+        <h2><span id="formIcon">📑</span> <span id="formTitle">TDS Calculator</span></h2>
+        <p id="formSub">IT Act 2025 · Tax Year 2026-27</p>
       </div>
     </div>
-  </div>
+    <div class="tk-card-body">
+
+      <div class="toggle-wrap">
+        <button class="toggle-btn active" id="btnTDS" onclick="switchMode('tds')">📑 TDS — Deducted at Source</button>
+        <button class="toggle-btn" id="btnTCS" onclick="switchMode('tcs')">🧾 TCS — Collected at Source</button>
+      </div>
+
+      <div class="act-box"><strong>IT Act 2025:</strong> TDS under Section 393 (non-salary) &amp; Section 392 (salary), TCS under Section 394. Numeric payment codes replace old section numbers in returns.</div>
+
+      <div class="field">
+        <label id="sectionLabel">Nature of Payment (TDS)</label>
+        <select id="mainSection" onchange="updateHint()">
+          <option value="">— Select Payment Type —</option>
+        </select>
+        <p class="hint" id="sectionHint">Select a payment type to see rate and threshold</p>
+      </div>
+
+      <div class="field">
+        <label id="amtLabel">Payment Amount (₹)</label>
+        <input type="number" id="paymentAmt" placeholder="e.g. 100000" min="0"/>
+        <p class="hint" id="amtHint">Gross payment amount before TDS deduction</p>
+      </div>
+
+      <hr style="border:none;border-top:1.5px dashed var(--border);margin:14px 0"/>
+      <p class="sec-label">Late Deposit Interest (Optional)</p>
+
+      <div class="row2">
+        <div class="field">
+          <label id="d1label">Date of Deduction</label>
+          <input type="date" id="deductionDate"/>
+          <p class="hint" id="d1hint">When TDS was deducted</p>
+        </div>
+        <div class="field">
+          <label>Date of Actual Deposit</label>
+          <input type="date" id="depositDate"/>
+          <p class="hint">When you paid the challan</p>
+        </div>
+      </div>
+
+      <button class="btn" id="calcBtn" onclick="calculate()">Calculate TDS &amp; Interest →</button>
+
+      <!-- RESULTS -->
+      <div class="result-section" id="resultSection">
+        <div class="ontime-box" id="ontimeBox" style="display:none"></div>
+        <div id="lateBoxes" style="display:none">
+          <div class="rboxes">
+            <div class="rbox rbox-main">
+              <div class="lbl" id="r-main-lbl">TDS Amount</div>
+              <div class="val" id="r-main"></div>
+              <div class="sub" id="r-main-sub"></div>
+            </div>
+            <div class="rbox rbox-int">
+              <div class="lbl">Interest u/s 201(1A)</div>
+              <div class="val" id="r-int"></div>
+              <div class="sub" id="r-int-sub"></div>
+            </div>
+            <div class="rbox rbox-total">
+              <div class="lbl">Total Amount Payable</div>
+              <div class="val" id="r-total"></div>
+              <div class="sub" id="r-total-sub"></div>
+            </div>
+          </div>
+          <table class="detail-table">
+            <tr><td id="d-amt-lbl">Payment Amount</td><td id="d-payment"></td></tr>
+            <tr><td>New Section (IT Act 2025)</td><td id="d-newsec"></td></tr>
+            <tr><td>Old Section (for reference)</td><td id="d-oldsec"></td></tr>
+            <tr><td>Payment Code</td><td id="d-code"></td></tr>
+            <tr><td id="d-rate-lbl">TDS Rate</td><td id="d-rate"></td></tr>
+            <tr><td id="d-tax-lbl">TDS Amount</td><td id="d-tds"></td></tr>
+            <tr><td id="d-date1-lbl">Date of Deduction</td><td id="d-ddate"></td></tr>
+            <tr><td>Due Date for Deposit</td><td id="d-due"></td></tr>
+            <tr><td>Actual Deposit Date</td><td id="d-adate"></td></tr>
+            <tr><td>Delay (months)</td><td id="d-months"></td></tr>
+            <tr><td>Interest Rate</td><td>1.5% per month</td></tr>
+            <tr><td>Interest Amount</td><td id="d-intamt"></td></tr>
+            <tr><td id="d-total-lbl" style="color:var(--brand-d)">Total Payable</td><td id="d-total" style="color:var(--brand-d)"></td></tr>
+          </table>
+          <div class="note-box">⚠ As per IT Act 2025, a fractional month is counted as a full month for interest calculation. Interest runs from date of deduction/collection to actual date of deposit.</div>
+        </div>
+        <div id="basicBox" style="display:none">
+          <div class="rboxes">
+            <div class="rbox rbox-main" style="grid-column:1/-1">
+              <div class="lbl" id="b-main-lbl">TDS Amount</div>
+              <div class="val" id="b-main"></div>
+              <div class="sub" id="b-sub"></div>
+            </div>
+          </div>
+          <table class="detail-table">
+            <tr><td id="b-amt-lbl">Payment Amount</td><td id="b-payment"></td></tr>
+            <tr><td>New Section (IT Act 2025)</td><td id="b-newsec"></td></tr>
+            <tr><td>Old Section (for reference)</td><td id="b-oldsec"></td></tr>
+            <tr><td>Payment Code</td><td id="b-code"></td></tr>
+            <tr><td id="b-rate-lbl">TDS Rate</td><td id="b-rate"></td></tr>
+            <tr><td id="b-tax-lbl">TDS Amount</td><td id="b-tds2"></td></tr>
+            <tr><td id="b-net-lbl">Net Payment to Payee</td><td id="b-net"></td></tr>
+          </table>
+          <div class="info-box">ℹ Enter deduction and deposit dates above to also calculate late deposit interest.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
 
   <!-- RIGHT: RATE CHARTS + DUE DATES -->
-  <div>
-    <!-- TDS rate chart -->
-    <div id="tdsRateCard" class="card">
-      <div class="card-head">
-        <div class="icon" style="background:#FFFBEB">📋</div>
-        <div><h2>TDS Quick Rate Chart</h2><p>Section 393 — IT Act 2025</p></div>
-      </div>
-      <div class="card-body" style="padding:0;overflow-x:auto">
+  <aside class="tk-side">
+    <section class="tk-card" id="tdsRateCard">
+      <div class="tk-card-head"><div><h2>TDS quick rate chart</h2><p>Section 393 — IT Act 2025</p></div></div>
+      <div style="overflow-x:auto">
         <table class="rate-table">
           <thead><tr><th>Code</th><th>Old Sec</th><th>Nature</th><th>Rate</th><th>Threshold</th></tr></thead>
           <tbody>
@@ -276,15 +218,11 @@ footer{background:#0f1b2d;color:#9CA3AF;font-size:12px;padding:0}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <!-- TCS rate chart -->
-    <div id="tcsRateCard" class="card" style="display:none">
-      <div class="card-head">
-        <div class="icon" style="background:#F5F3FF">🧾</div>
-        <div><h2>TCS Quick Rate Chart</h2><p>Section 394 — IT Act 2025</p></div>
-      </div>
-      <div class="card-body" style="padding:0;overflow-x:auto">
+    <section class="tk-card" id="tcsRateCard" style="display:none">
+      <div class="tk-card-head"><div><h2>TCS quick rate chart</h2><p>Section 394 — IT Act 2025</p></div></div>
+      <div style="overflow-x:auto">
         <table class="rate-table">
           <thead><tr><th>Code</th><th>Old Sec</th><th>Nature of Goods/Transaction</th><th>Rate</th><th>Threshold</th></tr></thead>
           <tbody>
@@ -304,15 +242,11 @@ footer{background:#0f1b2d;color:#9CA3AF;font-size:12px;padding:0}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <!-- Due dates -->
-    <div class="card">
-      <div class="card-head">
-        <div class="icon" style="background:#F0FDF4">📅</div>
-        <div><h2 id="dueDateTitle">TDS Deposit Due Dates</h2><p>Rule 218 — IT Rules 2026</p></div>
-      </div>
-      <div class="card-body">
+    <section class="tk-card">
+      <div class="tk-card-head"><div><h2 id="dueDateTitle">TDS Deposit Due Dates</h2><p>Rule 218 — IT Rules 2026</p></div></div>
+      <div class="tk-card-body">
         <div id="tdsduedates" style="font-size:12px;line-height:2;color:var(--muted)">
           <p><strong style="color:var(--ink)">April – February:</strong> 7th of the following month</p>
           <p><strong style="color:var(--ink)">March deductions:</strong> 30th April</p>
@@ -320,7 +254,7 @@ footer{background:#0f1b2d;color:#9CA3AF;font-size:12px;padding:0}
           <p style="margin-top:8px;color:var(--red)"><strong>Late interest:</strong> 1.5% per month · Fractional month = full month</p>
         </div>
         <div id="tcsduedates" style="display:none;font-size:12px;line-height:1.9;color:var(--muted)">
-          <div style="margin-bottom:10px;padding:8px 12px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;font-size:11px;color:#065F46">
+          <div style="margin-bottom:10px;padding:8px 12px;background:var(--brand-l);border:1px solid var(--brand-m);border-radius:8px;font-size:11px;color:var(--brand-dk)">
             <strong>IT Act 2025 Reference:</strong> Section 394 (TCS) · Rule 219 (IT Rules 2026) · Challan 281
           </div>
           <p><strong style="color:var(--ink)">📅 Deposit Due Date:</strong></p>
@@ -348,37 +282,11 @@ footer{background:#0f1b2d;color:#9CA3AF;font-size:12px;padding:0}
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
+    </section>
+  </aside>
+</main>
 
-<footer>
-  <div class="ft-main">
-    <div>
-      <div class="ft-brand-name">CA<span>Toolkit</span></div>
-      <p class="ft-brand-desc">CA Toolkit is a comprehensive utility platform built by a CA Article from Ludhiana, Punjab, providing automation tools for Indian Chartered Accountants. The platform saves hours of manual work every year — from Balance Sheet year-shift to GST reconciliation, tax calculations, and more.</p>
-    </div>
-    <div>
-      <div class="ft-col-title">Know More</div>
-      <ul class="ft-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/">BS Year Shift</a></li>
-        <li><a href="/tool/tb-to-bs">TB → Balance Sheet</a></li>
-        <li><a href="/tool/tax-calculator">Tax Calculator</a></li>
-        <li><a href="/privacy">Privacy Policy</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="ft-col-title">Contact Us</div>
-      <div class="ft-contact-name">CA Toolkit</div>
-      <div class="ft-contact-addr">Built for Indian Chartered Accountants<br/>Created by CA Article · Ludhiana, Punjab</div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <span class="ft-bottom-left">©2026 CA Toolkit · All Rights Reserved</span>
-    <span class="ft-bottom-right">Built for Indian CAs · Ludhiana, Punjab</span>
-  </div>
-</footer>
+""" + TOOL_FOOTER + r"""
 
 <script>
 // ── DATA ─────────────────────────────────────────────────────────────────────
@@ -685,7 +593,6 @@ function calculate(){
 // Init
 document.getElementById("mainSection").innerHTML = buildTDSOptions();
 </script>
-<a href="https://wa.me/918427651580" target="_blank" class="wa-float" title="WhatsApp Support"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <button class="help-btn" onclick="openHelp()" title="How to use this tool">?</button>
 <div class="help-overlay" id="helpOverlay">
