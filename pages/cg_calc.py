@@ -442,19 +442,32 @@ function calcCG(){
   }
   document.getElementById("detailBreakdown").innerHTML = detailBox(optA) + (optB ? detailBox(optB) : "");
 
-  // ── Reverse calculator ──
-  if(optA.zeroSale > 0){
+    // ── Reverse calculator ──
+  (function(){
+    const opts = [optA].concat(optB ? [optB] : []);
+    if(!opts.some(o => o.zeroSale > 0)){ document.getElementById("reverseBox").style.display = "none"; return; }
     document.getElementById("reverseBox").style.display = "block";
-    document.getElementById("revSalePrice").textContent = fmt(optA.zeroSale);
-    let rs = optA.rate>0
-      ? `Sell at or below this price → zero tax under ${optA.title}.`
-      : `Sell at or below this price → no capital gain to add to income.`;
-    if(optB) rs += `<br>${optB.title}: zero tax at or below <strong>${fmt(optB.zeroSale)}</strong>.`;
+    const card = o => {
+      let r = `<tr><td>${o.indexed ? "Indexed cost of acquisition" + (ic ? " + improvement" : "") : "Cost of acquisition" + (ic ? " + improvement" : "")}</td><td>${fmt(o.cost)}</td></tr>`;
+      if(tc) r += `<tr><td>Add: Transfer expenses</td><td>${fmt(tc)}</td></tr>`;
+      if(exemAmt > 0) r += `<tr><td>Add: Exemption u/s ${exemType}</td><td>${fmt(exemAmt)}</td></tr>`;
+      if(o.exempt > 0) r += `<tr><td>Add: Exempt u/s 112A</td><td>${fmt(o.exempt)}</td></tr>`;
+      r += `<tr><td>Zero-tax sale price</td><td>${fmt(o.zeroSale)}</td></tr>`;
+      const sub = o.rate > 0 ? `At your sale price (${fmt(sp)}) tax is ${fmt(o.tax)}` : `Slab rate — no gain is added to income at or below this price`;
+      return `<div style="flex:1;min-width:230px;background:#fff;border:1px solid var(--brand-m);border-radius:8px;overflow:hidden;color:var(--ink)">
+        <div style="padding:8px 14px;font-size:12px;font-weight:700;color:var(--brand-dk);border-bottom:1px solid var(--border)">${o.title}</div>
+        <div style="padding:6px 14px;font-size:11px;color:var(--muted)">${sub}</div>
+        <table class="dtable">${r}</table></div>`;
+    };
+    document.getElementById("revSalePrice").innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">${opts.map(card).join("")}</div>`;
+    let rs = "Sell at or below the price shown → no tax under that option.";
+    if(optB && optA.rate > 0 && optB.rate > 0){
+      const x  = (optB.rate * optB.cost - optA.rate * optA.cost) / (optB.rate - optA.rate);
+      const be = x + tc + exemAmt;
+      rs += `<br><strong style="color:var(--brand-dk)">Break-even sale price: ${fmt(be)}</strong> — below this Option B gives lower tax; above it Option A gives lower tax.`;
+    }
     document.getElementById("revSub").innerHTML = rs;
-  } else {
-    document.getElementById("reverseBox").style.display = "none";
-  }
-
+  })();
   // ── Notes ──
   if(optB) notes.unshift("Both options are shown — the lower one is marked. The choice is made in the return.");
   if(anyIdx && pyFY < 2001) notes.push("Asset acquired before 01-04-2001: purchase price should be FMV on 01-04-2001 (for land/building, not above stamp duty value on that date); CII 100 used.");
