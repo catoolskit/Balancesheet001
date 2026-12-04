@@ -201,4 +201,12 @@ async function processFile(){
 }
 function showStatus(t,m){const e=document.getElementById('status');e.className=t;e.innerHTML=m;e.style.display=m?'block':'none';}
 </script>
+<button class="help-btn" onclick="openHelp()" title="How to use this tool">?</button>
+<div class="help-overlay" id="helpOverlay">
+  <div class="help-modal">
+    <div class="help-modal-head"><h3>How to Use — T-Shape BS Converter</h3><button class="help-close" onclick="closeHelp()">&#10005;</button></div>
+    <div class="help-modal-body"><div class="help-step"><div class="help-step-num">1</div><div class="help-step-body"><h4>Upload File</h4><p>Click or drag your T-shaped balance sheet (.xls or .xlsx).</p></div></div><div class="help-step"><div class="help-step-num">2</div><div class="help-step-body"><h4>Client Name (optional)</h4><p>Leave blank to use the name detected from the file.</p></div></div><div class="help-step"><div class="help-step-num">3</div><div class="help-step-body"><h4>Convert</h4><p>The financial year is read from the file and every annexure is extracted.</p></div></div><div class="help-step"><div class="help-step-num">4</div><div class="help-step-body"><h4>Download &amp; Verify</h4><p>PY column is filled; yellow cells are CY inputs for you.</p></div></div><div class="help-tip">💡 Download the output template from the right-hand card to see the format first.</div></div>
+  </div>
+</div>
+<script>function openHelp(){document.getElementById('helpOverlay').classList.add('open')}function closeHelp(){document.getElementById('helpOverlay').classList.remove('open')}document.getElementById('helpOverlay').addEventListener('click',function(e){if(e.target===this)closeHelp()})</script>
 </body></html>"""
