@@ -25,7 +25,7 @@ html{scroll-behavior:smooth}
 @media(max-width:900px){.dk-burger{display:flex}}
 #mobileMenu{display:none;position:fixed;top:54px;left:0;right:0;background:#fff;
   border-bottom:1px solid var(--border);z-index:199;padding:10px 16px 14px;box-shadow:0 8px 24px rgba(15,118,110,.12)}
-@media(min-width:769px){#mobileMenu{top:62px}}
+@media(min-width:769px){ #mobileMenu{top:62px}}
 #mobileMenu.open{display:block}
 #mobileMenu a{display:block;padding:10px 12px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;border-radius:8px}
 #mobileMenu a:hover{background:var(--brand-l);color:var(--brand-d)}
