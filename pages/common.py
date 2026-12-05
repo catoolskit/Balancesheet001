@@ -1,4 +1,5 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: mobile WhatsApp button smaller + bottom-right; footer text kept clear of it.
 
 
 
@@ -126,6 +127,16 @@ footer{background:#071812;color:#94A3B8;font-size:12px;padding:0}
           z-index:999;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .wa-float:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(37,211,102,.5)}
 .wa-float svg{width:22px;height:22px;fill:#fff}
+
+/* ── WA FLOAT vs FOOTER (05-Dec-2026) ─────────────────────────────────
+   Desktop: footer text starts after the button.
+   Phone: smaller button in the bottom-right corner, footer text sits above it. */
+@media(min-width:769px){footer .ft-bottom{padding-left:96px}}
+@media(max-width:768px){
+  .wa-float{left:auto;right:16px;bottom:16px;width:46px;height:46px}
+  .wa-float svg{width:20px;height:20px}
+  footer .ft-bottom{padding-bottom:76px!important}
+}
 
 /* ── HELP MODAL ─────────────────────────────────────────────────────────── */
 .help-btn{position:fixed;bottom:86px;right:20px;width:42px;height:42px;
