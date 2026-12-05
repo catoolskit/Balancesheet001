@@ -249,7 +249,7 @@ TOOL_CSS = """
 .tk-signout{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:500}
 .tk-signout:hover{color:var(--red)}
 .tk-head{max-width:var(--tk-max);margin:0 auto;padding:22px 24px 14px}
-.tk-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+.tk-badge{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:10.5px;font-weight:700;
   padding:3px 10px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
 .tk-badge.premium{background:var(--accent-vl);color:#92400E}
 .tk-badge.free{background:var(--brand-l);color:var(--brand-d)}
