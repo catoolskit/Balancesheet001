@@ -229,7 +229,7 @@ html{scroll-behavior:smooth}
         <div>
           <h3>{{ uploads_remaining }} upload{{ 's' if uploads_remaining != 1 else '' }} remaining</h3>
           <div class="dk-meta">{{ uploads_used }} of {{ uploads_total }} used{% if ve %}<br/>Valid till {% if ve|length >= 10 and ve[4] == '-' %}{{ ve[8:10] }}/{{ ve[5:7] }}/{{ ve[:4] }}{% else %}{{ ve[:10] }}{% endif %}{% endif %}</div>
-          {% if uploads_remaining == 0 %}<div class="dk-meta" style="color:#DC2626;font-weight:600">No uploads left — recharge to continue</div>{% endif %}
+          {% if plan_expired %}<div class="dk-meta" style="color:#DC2626;font-weight:600">Plan expired — recharge to continue{% if uploads_unused %}. Your {{ uploads_unused }} unused upload{{ 's' if uploads_unused != 1 else '' }} will be added back{% endif %}</div>{% elif uploads_remaining == 0 %}<div class="dk-meta" style="color:#DC2626;font-weight:600">No uploads left — recharge to continue</div>{% endif %}
         </div>
       </div>
       <div class="dk-usage-actions">
@@ -367,7 +367,8 @@ html{scroll-behavior:smooth}
     <span class="dk-step-arrow">→</span>
     <div class="dk-step"><span class="dk-step-num">2</span><div><strong>Upload your file</strong><small>Your own template and format</small></div></div>
     <span class="dk-step-arrow">→</span>
-    <div class="dk-step"><span class="dk-step-num">3</span><div><strong>Download in seconds</strong><small>Your file is deleted from the server right after</small></div></div>
+    <div class="dk-step"><span class="dk-step-num">3</span><div><strong>Download in seconds</strong><small>Uploads deleted right away · result file within 1 hour</small>
+</div></div>
   </div>
 </section>
 

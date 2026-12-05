@@ -1,4 +1,12 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: security/code-health fixes (open bug #1):
+#   - /tb-process blocks when the user has no uploads left / plan expired
+#     (admin exempt, same as Year-Shift and T-Shape)
+#   - /tool/tb-to-bs uses @login_required (returns to TB→BS after login)
+#   - /tb-read-bs also checks the user still exists
+#   - temp files always deleted (try/finally), even when processing fails
+#   - full tracebacks go to the server log, not to the browser
+#   Mapping / reading / processing logic unchanged.
 from flask import jsonify
 from flask import redirect
 from flask import render_template_string
@@ -7,10 +15,13 @@ from flask import session
 import json
 import os
 import re
+import shutil
+import tempfile
+import traceback
 
-from auth import user_ctx
+from auth import login_required, user_ctx
 from bs_engine import _inject_cap_fa
-from database import get_user_by_id, log_usage
+from database import get_user_by_id, log_usage, no_upload_message, uploads_remaining
 from pages.tb_bs import TB_BS_TEMPLATE
 from settings import OUTPUT_DIR
 from web import app
@@ -28,33 +39,46 @@ except ImportError:
     TB_PROCESSOR_AVAILABLE = False
 
 
-@app.route("/tool/tb-to-bs")
-def tb_to_bs_page():
+_SESSION_MSG = "Session expired — please refresh the page and log in again"
+
+
+def _api_user():
+    """Logged-in user for JSON routes, or None (caller returns a 401 JSON)."""
     if "uid" not in session:
-        return redirect("/login")
+        return None
+    return get_user_by_id(session["uid"])
+
+
+def _cleanup(tmp):
+    if tmp:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+@app.route("/tool/tb-to-bs")
+@login_required
+def tb_to_bs_page():
     user = get_user_by_id(session["uid"])
     if not user:
-        return redirect("/login")
+        session.clear()
+        return redirect("/login?next=/tool/tb-to-bs")
     ctx = user_ctx(user)
     return render_template_string(TB_BS_TEMPLATE, **ctx)
 
 
 @app.route("/tb-analyse", methods=["POST"])
 def tb_analyse():
-    if "uid" not in session:
-        return jsonify({"status": "error", "message": "Session expired — please refresh the page and log in again"}), 401
-    user = get_user_by_id(session["uid"])
+    user = _api_user()
     if not user:
-        return jsonify({"status": "error", "message": "Session expired — please refresh the page and log in again"}), 401
+        return jsonify({"status": "error", "message": _SESSION_MSG}), 401
     if not TB_PROCESSOR_AVAILABLE:
         return jsonify({"status": "error", "message": "TB processor not available on this server"}), 500
 
+    tmp = None
     try:
         tb_file = request.files.get("tb_file")
         if not tb_file:
             return jsonify({"status": "error", "message": "No trial balance file uploaded"})
 
-        import tempfile, os
         tmp = tempfile.mkdtemp()
         # Preserve original extension for PDF detection
         orig_name = tb_file.filename or "tb.xlsx"
@@ -64,29 +88,27 @@ def tb_analyse():
 
         result = analyze_trial_balance(tb_path)
 
-        try:
-            os.remove(tb_path)
-            os.rmdir(tmp)
-        except Exception:
-            pass
-
         if "error" in result:
             return jsonify({"status": "error", "message": result["error"]})
 
         return jsonify({"status": "success", **result})
 
     except Exception as e:
-        import traceback
-        return jsonify({"status": "error", "message": f"Analysis failed: {e}\n{traceback.format_exc()}"}), 500
+        app.logger.error("tb-analyse failed:\n%s", traceback.format_exc())
+        return jsonify({"status": "error", "message": f"Analysis failed: {e}"}), 500
+    finally:
+        _cleanup(tmp)
 
 
 @app.route("/tb-read-bs", methods=["POST"])
 def tb_read_bs():
     """Read Capital Account and Fixed Assets sheets from uploaded BS template."""
-    if "uid" not in session:
-        return jsonify({"status": "error", "message": "Not logged in"}), 401
+    user = _api_user()
+    if not user:
+        return jsonify({"status": "error", "message": _SESSION_MSG}), 401
+
+    tmp = None
     try:
-        import tempfile, os, re
         from openpyxl import load_workbook
         from openpyxl.cell import MergedCell
         from openpyxl.utils import column_index_from_string
@@ -509,32 +531,32 @@ def tb_read_bs():
 
         wb.close()
         wb_f.close()
-        try:
-            os.remove(bs_path)
-            os.rmdir(tmp)
-        except:
-            pass
 
         return jsonify({"status": "success", **result})
 
     except Exception as e:
-        import traceback
-        return jsonify({"status": "error", "message": f"Failed to read BS: {e}\n{traceback.format_exc()}"}), 500
+        app.logger.error("tb-read-bs failed:\n%s", traceback.format_exc())
+        return jsonify({"status": "error", "message": f"Failed to read BS: {e}"}), 500
+    finally:
+        _cleanup(tmp)
+
 
 @app.route("/tb-process", methods=["POST"])
 def tb_process():
-    if "uid" not in session:
-        return jsonify({"status": "error", "message": "Not logged in"}), 401
-    user = get_user_by_id(session["uid"])
+    user = _api_user()
     if not user:
-        return jsonify({"status": "error", "message": "Not logged in"}), 401
-    
+        return jsonify({"status": "error", "message": _SESSION_MSG}), 401
+
+    # Premium tool: block when no uploads left or plan expired (admin exempt).
+    # A failed run still costs nothing — log_usage runs only on success.
+    if not user["is_admin"] and uploads_remaining(user) <= 0:
+        return jsonify({"status": "error", "message": no_upload_message(user)})
+
     if not TB_PROCESSOR_AVAILABLE:
         return jsonify({"status": "error", "message": "TB processor not available"}), 500
-    
-    try:
-        import tempfile, os, json, shutil
 
+    tmp = None
+    try:
         tb_file = request.files.get("tb_file")
         bs_file = request.files.get("bs_file")
 
@@ -547,8 +569,8 @@ def tb_process():
             user_mapping = json.loads(raw_mappings)
             # Clean keys & values: strip spaces, ignore empty/auto
             user_mapping = {
-                str(k).strip(): str(v).strip() 
-                for k, v in user_mapping.items() 
+                str(k).strip(): str(v).strip()
+                for k, v in user_mapping.items()
                 if v and str(v).strip().lower() not in ("", "auto", "none", "ignore")
             }
         except Exception:
@@ -586,8 +608,6 @@ def tb_process():
         )
 
         if result.get("status") == "error":
-            try: shutil.rmtree(tmp, ignore_errors=True)
-            except: pass
             return jsonify(result)
 
         # ── NOTE: FA rollover intentionally NOT run here ────────────────
@@ -613,9 +633,6 @@ def tb_process():
         h = os.urandom(16).hex()
         dest = os.path.join(OUTPUT_DIR, h + "_out.xlsx")
         shutil.move(out_path, dest)
-
-        try: shutil.rmtree(tmp, ignore_errors=True)
-        except: pass
 
         safe_name = "".join(c if c.isalnum() or c in "-_ " else "_" for c in client_name)
         fname = f"{safe_name}_BS_{cy_year}.xlsx"
@@ -668,8 +685,7 @@ def tb_process():
         })
 
     except Exception as e:
-        import traceback
-        return jsonify({
-            "status":   "error",
-            "message": f"Processing failed: {e}\n{traceback.format_exc()}"
-        }), 500
+        app.logger.error("tb-process failed:\n%s", traceback.format_exc())
+        return jsonify({"status": "error", "message": f"Processing failed: {e}"}), 500
+    finally:
+        _cleanup(tmp)

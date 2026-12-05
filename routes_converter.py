@@ -1,4 +1,6 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: blocked message explains plan expiry (Option B);
+#              /download explains that result files are deleted after 1 hour.
 from flask import jsonify
 from flask import render_template_string
 from flask import request
@@ -13,7 +15,7 @@ import uuid
 
 from auth import login_required, user_ctx
 from bs_engine import _rollover_fixed_assets
-from database import get_user_by_id, log_usage, uploads_remaining
+from database import get_user_by_id, log_usage, no_upload_message, uploads_remaining
 from fileconv import _convert_xls_to_xlsx, _convert_xlsb_to_xlsx
 from pages.converter import CONVERTER_T
 from pages.tshape import TSHAPE_T
@@ -102,8 +104,7 @@ def process_file():
     try:
         user = get_user_by_id(session["uid"])
         if not user["is_admin"] and uploads_remaining(user) <= 0:
-            return jsonify({"status": "error",
-                "message": f"No uploads remaining. Contact {CONTACT_EMAIL} to recharge."})
+            return jsonify({"status": "error", "message": no_upload_message(user)})
         if "file" not in request.files:
             return jsonify({"status": "error", "message": "No file uploaded."})
         f = request.files["file"]
@@ -243,7 +244,9 @@ def process_file():
 def download(fid):
     if not re.fullmatch(r"[a-f0-9]{32}", fid): return "Invalid ID", 400
     path = os.path.join(OUTPUT_DIR, f"{fid}_out.xlsx")
-    if not os.path.exists(path): return "File not found or expired.", 404
+    if not os.path.exists(path):
+        return ("This file has expired. For privacy, result files are deleted "
+                "automatically within 1 hour of processing. Please run the tool again."), 404
     fn = request.args.get("fn", f"bs_shift_{fid[:8]}.xlsx")
     if not fn.endswith(".xlsx"): fn += ".xlsx"
     return send_file(path, as_attachment=True,

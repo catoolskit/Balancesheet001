@@ -1,9 +1,17 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: content accuracy pass (layout unchanged):
+#   Privacy — real file-handling wording (temp storage, uploads deleted right
+#             after processing, result files within 1 hour), plan validity rule
+#   How to Use — file formats match the tools, file-handling wording
+#   Story — tool list matches the live site (8 tools)
+#   CA Tools Hub — MUNIM card corrected (trial, link, features), card moved
+#                  inside the grid, C:\\MUNIM\\ escape warning fixed (bug #3)
+#   Pricing — Option B carry-forward wording, UPI fallback
 from pages.common import BASE_CSS, _PAGE_FOOTER, _PAGE_NAV
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  LOGIN PAGE
+#  PRIVACY PAGE  — /privacy
 # ══════════════════════════════════════════════════════════════════════════════
 
 PRIVACY_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
@@ -19,7 +27,7 @@ PRIVACY_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
     <div class="page-eyebrow">🔒 Legal</div>
     <h1 class="page-title">Privacy <em>Policy</em></h1>
     <p class="page-sub">We built CA Toolkit to save your time — not to sell your data. Here's exactly what we collect and why.</p>
-    <p class="page-date">Last updated: June 2026</p>
+    <p class="page-date">Last updated: December 2026</p>
   </div>
   <div class="page-divider"></div>
   <div class="page-section">
@@ -29,9 +37,10 @@ PRIVACY_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
   <div class="page-section">
     <h2>2. File Handling</h2>
     <ul>
-      <li>Uploaded files are processed entirely in memory on our servers — they are never written to permanent storage.</li>
-      <li>Files are automatically deleted within minutes of processing.</li>
-      <li>We never read, analyse, or share the contents of your financial files with any third party.</li>
+      <li>Uploaded files are saved to the server's temporary storage only while they are being processed, and are deleted right after processing.</li>
+      <li>Your result file is kept for up to 1 hour so you can download it, and is then deleted automatically.</li>
+      <li>Files are never copied to permanent storage, never backed up, and never kept after deletion.</li>
+      <li>No person opens your files — they are processed automatically and are never shared with any third party.</li>
     </ul>
   </div>
   <div class="page-section">
@@ -47,11 +56,15 @@ PRIVACY_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
     <p>Accounts on CA Toolkit are <strong>created only by the administrator</strong>. There is no self-registration. If you need access, contact us on WhatsApp or email and we will set up your account manually.</p>
   </div>
   <div class="page-section">
-    <h2>6. Refund Policy</h2>
+    <h2>6. Plan Validity</h2>
+    <p>Paid plans are valid for 3 months from the date of purchase or recharge. After the validity date, premium tools are paused until you recharge. Any unused uploads are not lost — they are added back to your balance when you recharge. The free plan has no expiry.</p>
+  </div>
+  <div class="page-section">
+    <h2>7. Refund Policy</h2>
     <div class="warn">No refund is issued once the first upload of a paid plan has been used. Unused credits on free plans are non-transferable. Please verify the tool works for your use case using your 2 free uploads before purchasing a plan.</div>
   </div>
   <div class="page-section">
-    <h2>7. Contact</h2>
+    <h2>8. Contact</h2>
     <p>For any privacy concerns or access requests, reach us at:</p>
     <ul>
       <li>Email: <a href="mailto:sumitverma2880@gmail.com">sumitverma2880@gmail.com</a></li>
@@ -139,8 +152,8 @@ STORY_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
           <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">March 2024</div><div class="tl-text">First version of the year-shift tool — built over a weekend, used internally for 50 clients.</div></li>
           <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">July 2024</div><div class="tl-text">TB→Balance Sheet tool started — solving the manual figure-picking problem after every Tally close.</div></li>
           <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">Jan 2025</div><div class="tl-text">GST Reconciliation tool added — Books vs GSTR 3B, month-wise and state-wise, in seconds.</div></li>
-          <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">2025–26</div><div class="tl-text">Free tools added — Tax Calculator, TDS/TCS, Depreciation, MSME, Capital Gains. CA Toolkit goes public.</div></li>
-          <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">Now</div><div class="tl-text">9+ tools live, more coming. Every tool built from real CA office experience.</div></li>
+          <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">2025–26</div><div class="tl-text">Free tools added — Income Tax, TDS/TCS and Capital Gains calculators, and Trial Balance PDF → Excel. CA Toolkit goes public.</div></li>
+          <li class="tl-item"><div class="tl-dot"></div><div class="tl-label">Now</div><div class="tl-text">8 tools live, more coming. Every tool built from real CA office experience.</div></li>
         </ul>
       </div>
     </div>
@@ -232,9 +245,9 @@ HOW_TO_USE_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF
     <p style="margin-bottom:20px">Every tool on CA Toolkit follows this 4-step pattern:</p>
     <div class="universal-steps">
       <div class="us-card anim-up anim-d1"><div class="us-num">1</div><div class="us-title">Get access</div><div class="us-desc">Accounts are created by the administrator only. Contact us on WhatsApp or email to get your account set up.</div></div>
-      <div class="us-card anim-up anim-d2"><div class="us-num">2</div><div class="us-title">Upload your file</div><div class="us-desc">Drag and drop your Excel or PDF file. Processed entirely in memory — never stored permanently.</div></div>
+      <div class="us-card anim-up anim-d2"><div class="us-num">2</div><div class="us-title">Upload your file</div><div class="us-desc">Drag and drop your Excel or PDF file. It is deleted from the server right after processing — never stored permanently.</div></div>
       <div class="us-card anim-up anim-d3"><div class="us-num">3</div><div class="us-title">Review &amp; confirm</div><div class="us-desc">Some tools (like TB→BS) show you an intermediate step to verify auto-mappings before generating.</div></div>
-      <div class="us-card anim-up anim-d4"><div class="us-num">4</div><div class="us-title">Download instantly</div><div class="us-desc">Your processed file downloads in seconds. All formatting, formulas, and print layout remain intact.</div></div>
+      <div class="us-card anim-up anim-d4"><div class="us-num">4</div><div class="us-title">Download within 1 hour</div><div class="us-desc">Your processed file is ready in seconds with all formatting, formulas and print layout intact. For privacy it is deleted automatically after 1 hour.</div></div>
     </div>
   </div>
 
@@ -257,7 +270,7 @@ HOW_TO_USE_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF
     </div>
     <ul class="tg-steps">
       <li>Sign in to your account and go to <strong>Balance Sheet Year-Shift</strong></li>
-      <li>Upload your existing comparative balance sheet (<strong>.xlsx format</strong>)</li>
+      <li>Upload your existing comparative balance sheet (<strong>.xlsx, .xls or .xlsb</strong>)</li>
       <li>Enter the <strong>closing financial year</strong> (e.g. 2025 — the year you are rolling over from)</li>
       <li>Enter the <strong>new financial year</strong> (e.g. 2026 — the year you are rolling into)</li>
       <li>Click <strong>Process</strong> — wait 5–10 seconds</li>
@@ -282,7 +295,7 @@ HOW_TO_USE_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF
     </div>
     <ul class="tg-steps">
       <li>Sign in and go to <strong>Balance Sheet from Trial Balance</strong></li>
-      <li>Upload your <strong>Trial Balance</strong> (.xlsx — export from Tally or any software). Must have account name + Dr/Cr balance columns</li>
+      <li>Upload your <strong>Trial Balance</strong> (.xlsx or PDF — export from Tally or any software). Must have account name + Dr/Cr balance columns</li>
       <li>Upload your <strong>BS Template</strong> (.xlsx — your existing CA-format balance sheet with CY column ready to fill)</li>
       <li>Enter <strong>client name</strong> and <strong>financial year</strong></li>
       <li>Click <strong>Analyse</strong> — the tool auto-maps every account to a BS head. Review the mappings and <strong>override any that are wrong</strong></li>
@@ -441,36 +454,36 @@ CA_TOOLS_HUB_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="U
       </div>
     </div>
 
-  </div>
-
-          <!-- MUNIM -->
-        <div class="hub-card anim-up anim-d2" style="--hc-grad:linear-gradient(90deg,#071B49,#0D2560,#071B49)">
-          <div class="hub-card-head">
-            <div class="hub-icon" style="background:linear-gradient(135deg,#071B49,#1a3a7a)">🏪</div>
-            <div>
-              <div class="hub-tag" style="background:#F4C430;color:#071B49;border-color:#D4A820">Free · For Small Businesses</div>
-              <div class="hub-name">MUNIM — Accounting Software</div>
-              <div class="hub-tagline">Complete offline accounting for Indian small businesses.</div>
-            </div>
-          </div>
-          <p class="hub-desc">
-            Sales Register, Purchase Register, Journal, Ledger, Trial Balance, Balance Sheet and more — all in one free .exe file. Works 100% offline. No subscription ever. All data saved on your own computer at C:\MUNIM\.
-          </p>
-          <div class="hub-features">
-            <span class="hub-feat">✓ Sales &amp; Purchase Register</span>
-            <span class="hub-feat" style="background:#F4C430;color:#071B49;border-color:#D4A820">✓ Trial Balance &amp; Balance Sheet</span>
-            <span class="hub-feat">✓ GST Invoice printing</span>
-            <span class="hub-feat" style="background:#F4C430;color:#071B49;border-color:#D4A820">✓ 100% offline</span>
-            <span class="hub-feat">✓ Free forever</span>
-          </div>
-          <div class="hub-cta-row">
-            <a href="https://munim-khaki.vercel.app" target="_blank" rel="noopener"
-              class="hub-cta" style="background:linear-gradient(135deg,#F4C430,#D4A820)">
-              Open MUNIM Website ↗
-            </a>
-            <span class="hub-note">Free · Opens in new tab · Windows only</span>
-          </div>
+    <!-- MUNIM Books -->
+    <div class="hub-card anim-up anim-d2" style="--hc-grad:linear-gradient(90deg,#071B49,#0D2560,#071B49)">
+      <div class="hub-card-head">
+        <div class="hub-icon" style="background:linear-gradient(135deg,#071B49,#1a3a7a)">🏪</div>
+        <div>
+          <div class="hub-tag" style="background:#F4C430;color:#071B49;border-color:#D4A820">7-day free trial · For Small Businesses</div>
+          <div class="hub-name">MUNIM Books — Accounting Software</div>
+          <div class="hub-tagline">Offline accounting, GST billing and GST returns for Indian traders and small businesses.</div>
         </div>
+      </div>
+      <p class="hub-desc">
+        GST invoices, Ledger, Trial Balance, P&amp;L and Balance Sheet, plus GSTR-1 and GSTR-3B JSON for the GST portal — in one desktop app for Windows. Works 100% offline; all your data stays on your own computer at C:\\MUNIM\\. Internet is needed only to activate the licence.
+      </p>
+      <div class="hub-features">
+        <span class="hub-feat">✓ GST invoices (PDF)</span>
+        <span class="hub-feat" style="background:#F4C430;color:#071B49;border-color:#D4A820">✓ Trial Balance &amp; Balance Sheet</span>
+        <span class="hub-feat">✓ GSTR-1 &amp; GSTR-3B JSON</span>
+        <span class="hub-feat" style="background:#F4C430;color:#071B49;border-color:#D4A820">✓ 100% offline</span>
+        <span class="hub-feat">✓ Bill on your phone</span>
+      </div>
+      <div class="hub-cta-row">
+        <a href="https://technicalmunim.vercel.app" target="_blank" rel="noopener"
+          class="hub-cta" style="background:linear-gradient(135deg,#F4C430,#D4A820);color:#071B49">
+          Open MUNIM Website ↗
+        </a>
+        <span class="hub-note">7-day free trial · Opens in new tab · Windows only</span>
+      </div>
+    </div>
+
+  </div>
 
   <div class="page-divider"></div>
   <div class="page-section">
@@ -547,7 +560,7 @@ PRICING_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
   <div class="page-hero">
     <div class="page-eyebrow">💳 Pricing</div>
     <h1 class="page-title">Simple, <em>upload-based</em> pricing</h1>
-    <p class="page-sub">No subscriptions. Buy uploads when you need them — they stack if you recharge before expiry.</p>
+    <p class="page-sub">No subscriptions. Buy uploads when you need them — unused uploads are always added back when you recharge, even after your plan has expired.</p>
   </div>
   <div class="page-divider"></div>
 
@@ -557,7 +570,7 @@ PRICING_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
         <div class="plan-name">Free</div>
         <div class="plan-price">₹0</div>
         <div class="plan-uploads">2 uploads</div>
-        <div class="plan-validity">Try it out</div>
+        <div class="plan-validity">Try it out · no expiry</div>
         <ul class="plan-features"><li>All features</li><li>All sheet types</li><li>Up to 20 MB</li></ul>
         <a href="/" class="plan-cta">Get Started</a>
       </div>
@@ -598,7 +611,7 @@ PRICING_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
         <div class="plan-price">₹1,000</div>
         <div class="plan-uploads">500 uploads</div>
         <div class="plan-validity">3 month validity</div>
-        <ul class="plan-features"><li>All features + GST Recon</li><li>WhatsApp support</li><li>Best for CA firms</li></ul>
+        <ul class="plan-features"><li>All features</li><li>WhatsApp support</li><li>Best for CA firms</li></ul>
         <a href="#pay" class="plan-cta">Buy via UPI ↓</a>
       </div>
     </div>
@@ -617,7 +630,7 @@ PRICING_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
       <div class="pay-grid">
         <div class="pay-item upi-item">
           <div class="pi-label">💳 UPI Payment</div>
-          <div class="pi-value">{{ contact_upi }}</div>
+          <div class="pi-value">{{ contact_upi or 'sumit2615verma@okhdfcbank' }}</div>
         </div>
         <div class="pay-item">
           <div class="pi-label">💬 WhatsApp</div>
@@ -626,7 +639,7 @@ PRICING_TEMPLATE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"
       </div>
       <p class="refund-note">
         <strong>No refund</strong> after first upload of a paid plan is used ·
-        Unused uploads stack when you recharge before expiry
+        Plans are valid for 3 months · Unused uploads are added back when you recharge, even after expiry
       </p>
     </div>
   </div>

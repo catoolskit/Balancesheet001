@@ -1,4 +1,8 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: plan validity enforced (Option B) —
+#   after validity_end, uploads_remaining() = 0 (all premium tools blocked);
+#   on recharge, the unused (expired) uploads are added back.
+#   Free plan and admin have no validity_end, so they never expire.
 from datetime import datetime
 from datetime import timedelta
 from flask import g
@@ -153,7 +157,46 @@ def init_db():
 def _hash(p): return hashlib.sha256(p.encode("utf-8")).hexdigest()
 def get_user_by_name(u): return _db_fetchone(_ph("SELECT * FROM users WHERE username=?"), (u,))
 def get_user_by_id(i):   return _db_fetchone(_ph("SELECT * FROM users WHERE id=?"), (i,))
-def uploads_remaining(user): return max(0, user["uploads_total"] - user["uploads_used"])
+
+
+# ── Plan validity (05-Dec-2026, Option B) ────────────────────────────────────
+def _parse_dt(value):
+    """validity_end is stored as an ISO text string; return datetime or None."""
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value
+    try:
+        return datetime.fromisoformat(str(value).strip().replace("Z", ""))
+    except Exception:
+        return None
+
+def is_expired(user):
+    """True only when the plan has a validity date and it has passed."""
+    end = _parse_dt(user["validity_end"])
+    return bool(end and datetime.utcnow() > end)
+
+def uploads_unused(user):
+    """Uploads bought but not used — ignores validity (used for carry-forward)."""
+    return max(0, user["uploads_total"] - user["uploads_used"])
+
+def uploads_remaining(user):
+    """Uploads the user can use right now — 0 once the plan has expired."""
+    if is_expired(user):
+        return 0
+    return uploads_unused(user)
+
+def no_upload_message(user):
+    """Message shown when a premium tool is blocked."""
+    contact = " Recharge from the Pricing page or WhatsApp +91 84276 51580."
+    if is_expired(user):
+        end = _parse_dt(user["validity_end"])
+        n = uploads_unused(user)
+        back = (f" Your {n} unused upload{'s' if n != 1 else ''} will be added back"
+                f" when you recharge.") if n else ""
+        return f"Your plan expired on {end.strftime('%d/%m/%Y')}.{back}{contact}"
+    return "No uploads left." + contact
+
 
 def log_usage(user_id, filename):
     _db_execute(_ph("UPDATE users SET uploads_used=uploads_used+1 WHERE id=?"), (user_id,))
@@ -163,7 +206,7 @@ def log_usage(user_id, filename):
 def add_uploads(user_id, plan_key):
     user    = get_user_by_id(user_id)
     extra   = PLANS[plan_key]["uploads"]
-    rem     = uploads_remaining(user)
+    rem     = uploads_unused(user)   # Option B: expired leftovers carry forward
     new_tot = user["uploads_used"] + rem + extra
     validity = (datetime.utcnow() + timedelta(days=UPLOAD_VALIDITY_DAYS)).isoformat()
     _db_execute(_ph("UPDATE users SET plan=?,uploads_total=?,validity_end=? WHERE id=?"),

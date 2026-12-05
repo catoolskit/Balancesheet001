@@ -1,11 +1,12 @@
 # Split out of app.py on 03-Dec-2026. Code moved unchanged.
+# 05-Dec-2026: user_ctx also passes plan_expired + uploads_unused (Option B).
 from flask import redirect
 from flask import request
 from flask import session
 from flask import url_for
 from functools import wraps
 
-from database import get_user_by_id, uploads_remaining
+from database import get_user_by_id, is_expired, uploads_remaining, uploads_unused
 from settings import CONTACT_EMAIL, CONTACT_UPI, PLANS
 
 
@@ -39,6 +40,9 @@ def user_ctx(user):
     total = user["uploads_total"]
     left  = uploads_remaining(user)
     pct   = min(int(used * 100 / total) if total else 0, 100)
+    expired = is_expired(user)
+    if expired:
+        pct = 100   # ring shows empty when the plan has expired
     return dict(
         username=user["username"],
         plan=user["plan"],
@@ -48,6 +52,8 @@ def user_ctx(user):
         uploads_total=total,
         uploads_left=left,
         uploads_remaining=left,
+        uploads_unused=uploads_unused(user),
+        plan_expired=expired,
         bar_pct=pct,
         validity_end=user["validity_end"],
         contact_email=CONTACT_EMAIL,
