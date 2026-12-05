@@ -3,6 +3,8 @@
 #   after validity_end, uploads_remaining() = 0 (all premium tools blocked);
 #   on recharge, the unused (expired) uploads are added back.
 #   Free plan and admin have no validity_end, so they never expire.
+# 05-Dec-2026: "suspended" column (added automatically by init_db),
+#   is_suspended / set_suspended / set_password for the admin panel.
 from datetime import datetime
 from datetime import timedelta
 from flask import g
@@ -109,7 +111,7 @@ def init_db():
             user_id      INTEGER NOT NULL REFERENCES users(id),
             filename     TEXT,
             processed_at TEXT    NOT NULL)""")
-       # Supabase Data API grants (required from Oct 30 2026)
+        # Supabase Data API grants (required from Oct 30 2026)
         for _tbl in ("users", "usage_log"):
             for _role in ("authenticated", "service_role"):
                 try:
@@ -127,6 +129,12 @@ def init_db():
                 VALUES (%s,%s,'firm',1,999999,0,%s)""",
                 (ADMIN_USERNAME, _hash(ADMIN_PASSWORD), datetime.utcnow().isoformat()))
         conn.commit()
+        # 05-Dec-2026: suspended column (safe to run every start)
+        try:
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended INTEGER NOT NULL DEFAULT 0")
+            conn.commit()
+        except Exception:
+            conn.rollback()
         cur.close()
         conn.close()
     else:
@@ -151,6 +159,11 @@ def init_db():
             (username,password,plan,is_admin,uploads_total,uploads_used,created_at)
             VALUES (?,?,'firm',1,999999,0,?)""",
             (ADMIN_USERNAME, _hash(ADMIN_PASSWORD), datetime.utcnow().isoformat()))
+        # 05-Dec-2026: suspended column (SQLite has no IF NOT EXISTS here)
+        try:
+            db.execute("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass  # column already exists
         db.commit()
         db.close()
 
@@ -196,6 +209,20 @@ def no_upload_message(user):
                 f" when you recharge.") if n else ""
         return f"Your plan expired on {end.strftime('%d/%m/%Y')}.{back}{contact}"
     return "No uploads left." + contact
+
+
+# ── Suspend / password (05-Dec-2026) ─────────────────────────────────────────
+def is_suspended(user):
+    try:
+        return bool(user["suspended"])
+    except (KeyError, IndexError):
+        return False
+
+def set_suspended(user_id, flag):
+    _db_execute(_ph("UPDATE users SET suspended=? WHERE id=?"), (1 if flag else 0, user_id))
+
+def set_password(user_id, password):
+    _db_execute(_ph("UPDATE users SET password=? WHERE id=?"), (_hash(password), user_id))
 
 
 def log_usage(user_id, filename):
