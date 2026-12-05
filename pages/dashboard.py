@@ -221,14 +221,14 @@ html{scroll-behavior:smooth}
       <div class="dk-usage-row">
         <svg class="dk-ring" width="78" height="78" viewBox="0 0 78 78">
           <circle cx="39" cy="39" r="30" fill="none" stroke="#E5E7EB" stroke-width="8"/>
-          <circle cx="39" cy="39" r="30" fill="none" stroke="{{ ring_col }}" stroke-width="8" stroke-linecap="round"
+          <circle cx="39" cy="39" r="30" fill="none" stroke="{{ ring_col }}" stroke-width="8" stroke-linecap="{{ 'round' if uploads_remaining > 0 else 'butt' }}"
                   stroke-dasharray="{{ ((100 - (bar_pct|float)) * 1.885)|round(1) }} 188.5" transform="rotate(-90 39 39)"/>
           <text x="39" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#111827" font-family="Inter,sans-serif">{{ uploads_remaining }}</text>
           <text x="39" y="52" text-anchor="middle" font-size="9" fill="#6B7280" font-family="Inter,sans-serif">left</text>
         </svg>
         <div>
           <h3>{{ uploads_remaining }} upload{{ 's' if uploads_remaining != 1 else '' }} remaining</h3>
-          <div class="dk-meta">{{ uploads_used }} of {{ uploads_total }} used{% if ve %}<br/>Valid till {% if ve|length >= 10 and ve[4] == '-' %}{{ ve[8:10] }}/{{ ve[5:7] }}/{{ ve[:4] }}{% else %}{{ ve[:10] }}{% endif %}{% endif %}</div>
+          <div class="dk-meta">{{ uploads_used }} of {{ uploads_total }} used{% if ve %}<br/>{{ 'Expired on' if plan_expired else 'Valid till' }} {% if ve|length >= 10 and ve[4] == '-' %}{{ ve[8:10] }}/{{ ve[5:7] }}/{{ ve[:4] }}{% else %}{{ ve[:10] }}{% endif %}{% endif %}</div>
           {% if plan_expired %}<div class="dk-meta" style="color:#DC2626;font-weight:600">Plan expired — recharge to continue{% if uploads_unused %}. Your {{ uploads_unused }} unused upload{{ 's' if uploads_unused != 1 else '' }} will be added back{% endif %}</div>{% elif uploads_remaining == 0 %}<div class="dk-meta" style="color:#DC2626;font-weight:600">No uploads left — recharge to continue</div>{% endif %}
         </div>
       </div>
