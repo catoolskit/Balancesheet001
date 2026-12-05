@@ -1,6 +1,7 @@
 # Split out of app.py on 03-Dec-2026. Redesigned 04-Dec-2026 (shared layout, richer dashboard).
 # 05-Dec-2026: hero CTAs, "How access works" panel, premium pricing note, gentler card hover,
-#              mobile-menu offset fix, validity date DD/MM/YYYY, anchor scroll offset.
+#              mobile-menu offset fix, validity date DD/MM/YYYY, anchor scroll offset,
+#              compact hero, free-tools icon, pills hidden on phone, no duplicate upload count.
 from pages.common import BASE_CSS, TOOL_CSS, TOOL_FOOTER
 
 
@@ -8,6 +9,8 @@ from pages.common import BASE_CSS, TOOL_CSS, TOOL_FOOTER
 #  DASHBOARD — tool selection homepage
 #  Template variables (from routes_pages.dashboard): username, plan, plan_label,
 #  is_admin, uploads_used, uploads_total, uploads_remaining, bar_pct, validity_end
+#  NOTE: never write "{" directly followed by "#" in this file — Jinja reads it
+#        as the start of a comment and the page fails (500 error).
 # ══════════════════════════════════════════════════════════════════════════════
 
 DASHBOARD_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
@@ -39,7 +42,7 @@ html{scroll-behavior:smooth}
   background:radial-gradient(circle,rgba(245,158,11,.12),transparent 70%);bottom:-200px;right:-80px;pointer-events:none}
 .dk-head{position:relative;z-index:1;max-width:var(--tk-max);margin:0 auto;padding:24px 24px 26px;display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:32px;align-items:center}
-@media(max-width:900px){.dk-head{grid-template-columns:1fr;gap:18px;padding:22px 20px}}
+@media(max-width:900px){.dk-head{grid-template-columns:1fr;gap:18px;padding:20px 18px 22px}}
 .dk-hello{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brand-d);
   background:#fff;border:1px solid var(--brand-m);padding:5px 12px;border-radius:99px;box-shadow:0 1px 4px rgba(15,118,110,.08)}
 .dk-title{font-family:var(--font-head);font-size:clamp(28px,3.8vw,42px);font-weight:800;letter-spacing:-1px;
@@ -83,13 +86,15 @@ html{scroll-behavior:smooth}
 
 /* ── Sections ── */
 .dk-section{max-width:var(--tk-max);margin:0 auto;padding:30px 24px 4px;scroll-margin-top:66px}
+@media(max-width:540px){.dk-section{padding:24px 18px 4px}}
 .dk-sec-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .dk-sec-title{display:flex;align-items:center;gap:12px}
-.dk-sec-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dk-sec-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .dk-sec-title h2{font-family:var(--font-head);font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
 .dk-sec-title p{font-size:12.5px;color:var(--muted);margin-top:1px}
 .dk-pill{font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:99px;
   background:var(--brand-l);color:var(--brand-d);border:1px solid var(--brand-m)}
+@media(max-width:540px){.dk-pill{display:none}}
 .dk-note{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;
   background:var(--brand-l);border:1px solid var(--brand-m);border-radius:12px;padding:10px 16px;
   margin:-4px 0 16px;font-size:12.5px;color:var(--ink2);line-height:1.6}
@@ -100,7 +105,7 @@ html{scroll-behavior:smooth}
 /* ── Tool cards ── */
 .dk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 @media(max-width:1050px){.dk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.dk-grid{grid-template-columns:1fr}}
+@media(max-width:540px){.dk-grid{grid-template-columns:1fr;gap:14px}}
 .dk-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);
   border-radius:16px;box-shadow:0 2px 8px rgba(15,23,42,.04);text-decoration:none;color:var(--ink);
   padding:20px 18px 16px;overflow:hidden;transition:border-color .22s,box-shadow .22s,transform .22s}
@@ -133,6 +138,7 @@ html{scroll-behavior:smooth}
 
 /* ── Closing CTA ── */
 .dk-cta{max-width:var(--tk-max);margin:24px auto 36px;padding:0 24px}
+@media(max-width:540px){.dk-cta{padding:0 18px}}
 .dk-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
   background:linear-gradient(120deg,var(--brand-d),#0D9488);color:#fff;border-radius:16px;padding:20px 24px;
   box-shadow:0 10px 30px rgba(15,118,110,.25)}
@@ -227,7 +233,7 @@ html{scroll-behavior:smooth}
         </div>
       </div>
       <div class="dk-usage-actions">
-        <a href="/pricing" class="dk-upgrade">⬆ Upgrade plan</a>
+        <a href="/pricing" class="dk-upgrade">⬆ Recharge / Upgrade</a>
         <a href="/how-to-use" class="dk-btn ghost" style="padding:8px 14px;font-size:12.5px">📖 How to use</a>
       </div>
     </div>
@@ -260,7 +266,7 @@ html{scroll-behavior:smooth}
   </div>
   <div class="dk-note">
     {% if username %}
-    <span><b>{{ uploads_remaining }}</b> upload{{ 's' if uploads_remaining != 1 else '' }} left · each file processed uses 1 · when you recharge, new uploads are added to your balance</span>
+    <span><b>Each file processed uses 1 upload.</b> When you recharge, the new uploads are added to your balance.</span>
     <a href="/pricing">Recharge →</a>
     {% else %}
     <span><b>1 upload = 1 file processed.</b> Plans from ₹60 (10 uploads) to ₹1,000 (500 uploads) · 3-month validity · pay by UPI</span>
@@ -316,7 +322,7 @@ html{scroll-behavior:smooth}
 <section class="dk-section" id="free">
   <div class="dk-sec-hd">
     <div class="dk-sec-title">
-      <div class="dk-sec-icon" style="background:var(--brand-l)">🆓</div>
+      <div class="dk-sec-icon" style="background:var(--brand-l);color:var(--brand-d);font-weight:800">✓</div>
       <div><h2>Free tools</h2><p>Calculators for everyday CA work — no login, no uploads counted</p></div>
     </div>
     <span class="dk-pill">Always free</span>
