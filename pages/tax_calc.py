@@ -72,6 +72,8 @@ select{width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:9p
   background:linear-gradient(to top,var(--bg) 75%,rgba(255,255,255,0))}
 .calc-actions .btn-calc{margin-top:0;flex:1}
 .calc-actions .btn-reset{margin-top:0;width:auto;padding:12px 20px;white-space:nowrap}
+/* Phone: keep the WhatsApp and ? buttons above the sticky Calculate bar */
+@media(max-width:768px){.wa-float{bottom:92px}.help-btn{bottom:150px;right:16px}}
 /* Desktop: results column stays in view beside the inputs */
 @media(min-width:901px){
   #result-section{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow-y:auto;padding-right:4px}
