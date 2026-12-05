@@ -1,4 +1,6 @@
 # Split out of app.py on 03-Dec-2026. Redesigned 04-Dec-2026 (shared layout, richer dashboard).
+# 05-Dec-2026: hero CTAs, "How access works" panel, premium pricing note, gentler card hover,
+#              mobile-menu offset fix, validity date DD/MM/YYYY, anchor scroll offset.
 from pages.common import BASE_CSS, TOOL_CSS, TOOL_FOOTER
 
 
@@ -14,14 +16,16 @@ DASHBOARD_T = r"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <style>
 """ + BASE_CSS + TOOL_CSS + r"""
 html,body{overflow-x:hidden}
+html{scroll-behavior:smooth}
 
 /* ── Mobile menu ── */
 .dk-burger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;
   color:var(--ink2);flex-direction:column;justify-content:center;gap:4px;margin-left:6px}
 .dk-burger span{display:block;width:20px;height:2px;background:currentColor;border-radius:99px}
 @media(max-width:900px){.dk-burger{display:flex}}
-#mobileMenu{display:none;position:fixed;top:60px;left:0;right:0;background:#fff;
+#mobileMenu{display:none;position:fixed;top:54px;left:0;right:0;background:#fff;
   border-bottom:1px solid var(--border);z-index:199;padding:10px 16px 14px;box-shadow:0 8px 24px rgba(15,118,110,.12)}
+@media(min-width:769px){#mobileMenu{top:62px}}
 #mobileMenu.open{display:block}
 #mobileMenu a{display:block;padding:10px 12px;font-size:14px;font-weight:500;color:var(--ink2);text-decoration:none;border-radius:8px}
 #mobileMenu a:hover{background:var(--brand-l);color:var(--brand-d)}
@@ -33,15 +37,16 @@ html,body{overflow-x:hidden}
   background:radial-gradient(circle,rgba(20,184,166,.16),transparent 70%);top:-180px;left:-120px;pointer-events:none}
 .dk-hero::after{content:'';position:absolute;width:360px;height:360px;border-radius:50%;
   background:radial-gradient(circle,rgba(245,158,11,.12),transparent 70%);bottom:-200px;right:-80px;pointer-events:none}
-.dk-head{position:relative;z-index:1;max-width:var(--tk-max);margin:0 auto;padding:30px 24px 30px;display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:28px;align-items:center}
+.dk-head{position:relative;z-index:1;max-width:var(--tk-max);margin:0 auto;padding:34px 24px 34px;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:32px;align-items:center}
 @media(max-width:900px){.dk-head{grid-template-columns:1fr;gap:18px;padding:22px 20px}}
 .dk-hello{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brand-d);
   background:#fff;border:1px solid var(--brand-m);padding:5px 12px;border-radius:99px;box-shadow:0 1px 4px rgba(15,118,110,.08)}
-.dk-title{font-family:var(--font-head);font-size:clamp(26px,3.2vw,36px);font-weight:800;letter-spacing:-.8px;
-  line-height:1.15;margin:12px 0 8px;color:var(--ink)}
+.dk-title{font-family:var(--font-head);font-size:clamp(28px,3.8vw,42px);font-weight:800;letter-spacing:-1px;
+  line-height:1.1;margin:14px 0 10px;color:var(--ink)}
 .dk-title em{font-style:normal;color:var(--accent)}
-.dk-sub{font-size:14px;color:var(--muted);line-height:1.7;max-width:600px}
+.dk-sub{font-size:14.5px;color:var(--muted);line-height:1.7;max-width:600px}
+.dk-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .dk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .dk-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);
   border-radius:10px;padding:7px 12px;font-size:12px;color:var(--ink2);box-shadow:0 1px 3px rgba(0,0,0,.04)}
@@ -50,12 +55,19 @@ html,body{overflow-x:hidden}
 /* ── Uploads / sign-in card ── */
 .dk-usage{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(15,118,110,.10);
   padding:18px 20px;overflow:hidden;position:relative}
+.dk-usage.lite{box-shadow:0 4px 16px rgba(15,118,110,.07)}
 .dk-usage::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tk-strip)}
 .dk-usage-row{display:flex;align-items:center;gap:16px}
 .dk-ring{flex-shrink:0}
 .dk-usage h3{font-family:var(--font-head);font-size:16px;font-weight:800;color:var(--ink);margin-bottom:3px}
 .dk-usage .dk-meta{font-size:12px;color:var(--muted);line-height:1.6}
 .dk-usage-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dk-access{list-style:none;counter-reset:dka;margin:10px 0 2px}
+.dk-access li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.dk-access li::before{counter-increment:dka;content:counter(dka);min-width:22px;height:22px;border-radius:50%;
+  background:var(--brand-l);color:var(--brand-d);border:1px solid var(--brand-m);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dk-access b{color:var(--ink);font-weight:600}
 .dk-upgrade{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:#fff;
   padding:8px 16px;border-radius:99px;font-size:12.5px;font-weight:700;text-decoration:none;
   box-shadow:0 4px 14px rgba(245,158,11,.35);transition:transform .15s}
@@ -65,9 +77,12 @@ html,body{overflow-x:hidden}
 .dk-btn:hover{background:var(--brand-dk)}
 .dk-btn.ghost{background:var(--brand-l);color:var(--brand-d)}
 .dk-btn.ghost:hover{background:var(--brand-m)}
+.dk-btn.lg{padding:11px 20px;font-size:14px;border-radius:12px;box-shadow:0 4px 14px rgba(15,118,110,.22)}
+.dk-btn.lg.ghost{background:#fff;border:1.5px solid var(--brand-m);box-shadow:none}
+.dk-btn.lg.ghost:hover{background:var(--brand-l)}
 
 /* ── Sections ── */
-.dk-section{max-width:var(--tk-max);margin:0 auto;padding:30px 24px 4px}
+.dk-section{max-width:var(--tk-max);margin:0 auto;padding:30px 24px 4px;scroll-margin-top:66px}
 .dk-sec-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .dk-sec-title{display:flex;align-items:center;gap:12px}
 .dk-sec-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -75,6 +90,12 @@ html,body{overflow-x:hidden}
 .dk-sec-title p{font-size:12.5px;color:var(--muted);margin-top:1px}
 .dk-pill{font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:99px;
   background:var(--brand-l);color:var(--brand-d);border:1px solid var(--brand-m)}
+.dk-note{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;
+  background:var(--brand-l);border:1px solid var(--brand-m);border-radius:12px;padding:10px 16px;
+  margin:-4px 0 16px;font-size:12.5px;color:var(--ink2);line-height:1.6}
+.dk-note b{color:var(--brand-d)}
+.dk-note a{color:var(--brand-d);font-weight:700;text-decoration:none;white-space:nowrap}
+.dk-note a:hover{text-decoration:underline}
 
 /* ── Tool cards ── */
 .dk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -83,13 +104,13 @@ html,body{overflow-x:hidden}
 .dk-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);
   border-radius:16px;box-shadow:0 2px 8px rgba(15,23,42,.04);text-decoration:none;color:var(--ink);
   padding:20px 18px 16px;overflow:hidden;transition:border-color .22s,box-shadow .22s,transform .22s}
-.dk-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tk-strip);transition:height .2s}
-.dk-card:hover{border-color:var(--brand);transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,118,110,.16)}
-.dk-card:hover::before{height:4px}
+.dk-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tk-strip)}
+.dk-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 10px 26px rgba(15,118,110,.13)}
+.dk-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .dk-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
 .dk-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;
   background:var(--ic,#F0FDFA);transition:transform .22s}
-.dk-card:hover .dk-icon{transform:scale(1.08) rotate(-3deg)}
+.dk-card:hover .dk-icon{transform:scale(1.06)}
 .dk-card h3{font-family:var(--font-head);font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);margin-bottom:6px}
 .dk-card p{font-size:12.5px;color:var(--muted);line-height:1.65;flex:1;margin-bottom:16px}
 .dk-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px dashed var(--border)}
@@ -175,6 +196,10 @@ html,body{overflow-x:hidden}
       {% endif %}
       <h1 class="dk-title">Your <em>CA Toolkit</em></h1>
       <p class="dk-sub">Year-end work in minutes — roll over balance sheets, reconcile GST, build balance sheets from trial balances and run every tax calculation in one place.</p>
+      <div class="dk-ctas">
+        <a href="#premium" class="dk-btn lg">⚡ View premium tools</a>
+        <a href="#free" class="dk-btn lg ghost">Free calculators →</a>
+      </div>
       <div class="dk-chips">
         <span class="dk-chip"><b>8</b> tools</span>
         <span class="dk-chip"><b>100%</b> formatting preserved</span>
@@ -185,6 +210,7 @@ html,body{overflow-x:hidden}
 
     {% if username %}
     {% set ring_col = '#DC2626' if uploads_remaining==0 else '#D97706' if uploads_remaining<=3 else '#0F766E' %}
+    {% set ve = (validity_end or '')|string %}
     <div class="dk-usage">
       <div class="dk-usage-row">
         <svg class="dk-ring" width="78" height="78" viewBox="0 0 78 78">
@@ -196,7 +222,7 @@ html,body{overflow-x:hidden}
         </svg>
         <div>
           <h3>{{ uploads_remaining }} upload{{ 's' if uploads_remaining != 1 else '' }} remaining</h3>
-          <div class="dk-meta">{{ uploads_used }} of {{ uploads_total }} used{% if validity_end %}<br/>Valid till {{ validity_end[:10] }}{% endif %}</div>
+          <div class="dk-meta">{{ uploads_used }} of {{ uploads_total }} used{% if ve %}<br/>Valid till {% if ve|length >= 10 and ve[4] == '-' %}{{ ve[8:10] }}/{{ ve[5:7] }}/{{ ve[:4] }}{% else %}{{ ve[:10] }}{% endif %}{% endif %}</div>
           {% if uploads_remaining == 0 %}<div class="dk-meta" style="color:#DC2626;font-weight:600">No uploads left — recharge to continue</div>{% endif %}
         </div>
       </div>
@@ -206,12 +232,17 @@ html,body{overflow-x:hidden}
       </div>
     </div>
     {% else %}
-    <div class="dk-usage">
-      <h3>Sign in to use the premium tools</h3>
-      <p class="dk-meta" style="margin-top:4px">Accounts are created by the admin — message on WhatsApp to get access. The free calculators below need no login.</p>
+    <div class="dk-usage lite">
+      <h3>How access works</h3>
+      <p class="dk-meta">Free calculators need no login. Premium tools need an account:</p>
+      <ol class="dk-access">
+        <li><span><b>Pick a plan</b> — from ₹60 for 10 uploads</span></li>
+        <li><span><b>Pay by UPI</b>, send the screenshot on WhatsApp</span></li>
+        <li><span><b>We create your account</b> — sign in and start</span></li>
+      </ol>
       <div class="dk-usage-actions">
         <a href="/login" class="dk-btn">Sign In →</a>
-        <a href="https://wa.me/918427651580" target="_blank" class="dk-btn ghost">💬 Get access</a>
+        <a href="/pricing" class="dk-btn ghost">See plans</a>
       </div>
     </div>
     {% endif %}
@@ -226,6 +257,15 @@ html,body{overflow-x:hidden}
       <div><h2>Premium tools</h2><p>Excel automation for audit &amp; year-end — 1 upload per file</p></div>
     </div>
     <span class="dk-pill">{% if username %}{{ uploads_remaining }} uploads left{% else %}🔒 Sign in required{% endif %}</span>
+  </div>
+  <div class="dk-note">
+    {% if username %}
+    <span><b>{{ uploads_remaining }}</b> upload{{ 's' if uploads_remaining != 1 else '' }} left · each file processed uses 1 · when you recharge, new uploads are added to your balance</span>
+    <a href="/pricing">Recharge →</a>
+    {% else %}
+    <span><b>1 upload = 1 file processed.</b> Plans from ₹60 (10 uploads) to ₹1,000 (500 uploads) · 3-month validity · pay by UPI</span>
+    <a href="/pricing">See all plans →</a>
+    {% endif %}
   </div>
   <div class="dk-grid">
 
